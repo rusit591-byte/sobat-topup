@@ -13,6 +13,9 @@
 
             <div class="flex items-center gap-4 text-sm">
                 @auth
+                    @if (auth()->user()->isAdmin())
+                        <a href="{{ route('admin.dashboard') }}" class="font-semibold text-indigo-600 hover:underline">Panel Admin</a>
+                    @endif
                     <a href="{{ route('riwayat.index') }}" class="hover:text-indigo-600">Riwayat</a>
                     <a href="{{ route('profile.edit') }}" class="hover:text-indigo-600">{{ auth()->user()->name }}</a>
                     <form method="POST" action="{{ route('logout') }}">

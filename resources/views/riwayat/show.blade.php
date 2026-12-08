@@ -74,29 +74,55 @@
             </p>
         @else
             <p class="mt-5 rounded bg-red-50 p-3 text-sm text-red-800">
-                Transaksi tidak berhasil. Jika saldo kamu sudah terpotong, hubungi admin dengan menyertakan kode transaksi.
+                Transaksi tidak berhasil. Jika saldo kamu sudah terpotong, kirim catatan di bawah supaya admin bisa membantu.
             </p>
         @endif
 
         @if ($menungguBayar || $sedangDiproses)
             {{-- Muat ulang berkala supaya pembeli melihat status berubah tanpa klik apa pun. --}}
             <p class="mt-2 text-xs text-gray-500">Halaman ini diperbarui otomatis setiap 5 detik.</p>
-            <script>setTimeout(() => window.location.reload(), 5000);</script>
+            <script>
+                // Jangan muat ulang saat pembeli sedang menulis catatan (isinya bisa hilang).
+                setInterval(() => {
+                    const catatan = document.getElementById('isi_catatan');
+                    const sedangMenulis = catatan && (catatan.value.trim() !== '' || document.activeElement === catatan);
+                    if (! sedangMenulis) {
+                        window.location.reload();
+                    }
+                }, 5000);
+            </script>
         @endif
     </div>
 
-    @if ($transaksi->catatanTransaksis->isNotEmpty())
-        <div class="mt-6 rounded-lg bg-white p-6 shadow">
-            <h2 class="mb-3 font-semibold">Catatan</h2>
-            <ul class="space-y-3 text-sm">
-                @foreach ($transaksi->catatanTransaksis as $catatan)
-                    <li>
-                        <span class="font-medium">{{ $catatan->user->name }}</span>
-                        <span class="text-gray-500">- {{ $catatan->created_at->format('d M Y H:i') }}</span>
-                        <p>{{ $catatan->isi_catatan }}</p>
-                    </li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    {{-- Catatan / komplain ke admin --}}
+    <div class="mt-6 rounded-lg bg-white p-6 shadow">
+        <h2 class="mb-3 font-semibold">Catatan</h2>
+        <ul class="space-y-3 text-sm">
+            @forelse ($transaksi->catatanTransaksis as $catatan)
+                <li @class([
+                    'rounded-md p-3',
+                    'bg-indigo-50' => $catatan->user->isAdmin(),
+                    'bg-gray-50' => ! $catatan->user->isAdmin(),
+                ])>
+                    <p class="text-xs text-gray-500">
+                        <span class="font-semibold text-gray-800">{{ $catatan->user->isAdmin() ? 'Admin Sobat Top Up' : $catatan->user->name }}</span>
+                        &middot; {{ $catatan->created_at->format('d M Y H:i') }}
+                    </p>
+                    <p class="mt-1 whitespace-pre-line">{{ $catatan->isi_catatan }}</p>
+                </li>
+            @empty
+                <li class="text-gray-500">Belum ada catatan. Ada kendala dengan pesanan ini? Tulis di bawah.</li>
+            @endforelse
+        </ul>
+
+        <form method="POST" action="{{ route('catatan.store', $transaksi) }}" class="mt-4">
+            @csrf
+            <label for="isi_catatan" class="sr-only">Catatan</label>
+            <textarea id="isi_catatan" name="isi_catatan" rows="3" required minlength="3" maxlength="1000"
+                      placeholder="Mis. diamond belum masuk ke akun saya"
+                      class="w-full rounded-md border-gray-300 text-sm">{{ old('isi_catatan') }}</textarea>
+            <x-input-error :messages="$errors->get('isi_catatan')" class="mt-1" />
+            <button type="submit" class="mt-2 rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Kirim catatan</button>
+        </form>
+    </div>
 @endsection

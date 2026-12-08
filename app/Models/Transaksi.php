@@ -106,4 +106,10 @@ class Transaksi extends Model
     {
         return $this->status_pembayaran === StatusPembayaran::Paid;
     }
+
+    /** Uang sudah masuk tapi item gagal dikirim -> admin bisa mencoba kirim ulang. */
+    public function bisaDiprosesUlang(): bool
+    {
+        return $this->isPaid() && $this->status_pesanan === StatusPesanan::Failed;
+    }
 }
