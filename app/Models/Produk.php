@@ -16,6 +16,7 @@ class Produk extends Model
     protected $fillable = [
         'game_id',
         'nama_paket',
+        'label',
         'kode_sku',
         'harga_modal',
         'harga_jual',

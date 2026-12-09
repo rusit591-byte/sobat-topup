@@ -3,8 +3,8 @@
 @section('title', 'Detail Webhook')
 
 @section('content')
-    <a href="{{ route('admin.webhook-logs.index') }}" class="text-sm text-indigo-600 hover:underline">&larr; Log webhook</a>
-    <h1 class="mb-5 mt-2 text-2xl font-bold">Detail webhook #{{ $log->id }}</h1>
+    <a href="{{ route('admin.webhook-logs.index') }}" class="text-sm link">&larr; Log webhook</a>
+    <h1 class="mb-5 mt-2 text-2xl font-extrabold tracking-[-0.02em]">Detail webhook #{{ $log->id }}</h1>
 
     <div class="grid gap-6 lg:grid-cols-3">
         <dl class="space-y-3 rounded-lg bg-white p-5 text-sm shadow">
@@ -17,7 +17,7 @@
                 <dt class="text-gray-500">Transaksi</dt>
                 <dd>
                     @if ($log->transaksi)
-                        <a href="{{ route('admin.transaksi.show', $log->transaksi) }}" class="font-mono text-indigo-600 hover:underline">{{ $log->transaksi->kode_transaksi }}</a>
+                        <a href="{{ route('admin.transaksi.show', $log->transaksi) }}" class="font-mono link">{{ $log->transaksi->kode_transaksi }}</a>
                     @else
                         -
                     @endif
@@ -25,7 +25,7 @@
             </div>
         </dl>
 
-        <div class="rounded-lg bg-white p-5 shadow lg:col-span-2">
+        <div class="card p-5 lg:col-span-2">
             <h2 class="mb-3 font-semibold">Payload (isi kiriman)</h2>
             {{-- {{ }} meng-escape isi payload, jadi payload berisi HTML/script tetap aman ditampilkan --}}
             <pre class="overflow-x-auto rounded bg-gray-900 p-4 text-xs leading-relaxed text-green-200">{{ $payloadRapi }}</pre>

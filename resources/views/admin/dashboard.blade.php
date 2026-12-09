@@ -3,27 +3,27 @@
 @section('title', 'Dashboard')
 
 @section('content')
-    <h1 class="mb-5 text-2xl font-bold">Dashboard</h1>
+    <h1 class="mb-5 text-2xl font-extrabold tracking-[-0.02em]">Dashboard</h1>
 
     {{-- Kartu angka utama --}}
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="rounded-lg bg-white p-5 shadow">
+        <div class="card p-5">
             <p class="text-sm text-gray-500">Omzet bulan ini</p>
-            <x-rupiah :value="$bulanIni['omzet']" class="mt-1 block text-2xl font-bold" />
+            <x-rupiah :value="$bulanIni['omzet']" class="mt-1 block text-2xl font-extrabold tracking-[-0.02em]" />
             <p class="mt-1 text-xs text-gray-500">
                 Profit <x-rupiah :value="$bulanIni['profit']" class="font-semibold text-green-700" /> dari {{ $bulanIni['berhasil'] }} pesanan
             </p>
         </div>
-        <div class="rounded-lg bg-white p-5 shadow">
+        <div class="card p-5">
             <p class="text-sm text-gray-500">Omzet hari ini</p>
-            <x-rupiah :value="$hariIni['omzet']" class="mt-1 block text-2xl font-bold" />
+            <x-rupiah :value="$hariIni['omzet']" class="mt-1 block text-2xl font-extrabold tracking-[-0.02em]" />
             <p class="mt-1 text-xs text-gray-500">
                 Profit <x-rupiah :value="$hariIni['profit']" class="font-semibold text-green-700" />
             </p>
         </div>
-        <div class="rounded-lg bg-white p-5 shadow">
+        <div class="card p-5">
             <p class="text-sm text-gray-500">Transaksi masuk hari ini</p>
-            <p class="mt-1 text-2xl font-bold">{{ $transaksiHariIni }}</p>
+            <p class="mt-1 text-2xl font-extrabold tracking-[-0.02em]">{{ $transaksiHariIni }}</p>
             <p class="mt-1 text-xs text-gray-500">{{ $perStatus['pending'] }} menunggu pembayaran</p>
         </div>
         <a href="{{ route('admin.transaksi.index', ['status_pembayaran' => 'paid', 'status_pesanan' => 'failed']) }}"
@@ -33,14 +33,14 @@
                'bg-white' => $perluTindakan === 0,
            ])>
             <p class="text-sm text-gray-500">Perlu tindakan</p>
-            <p @class(['mt-1 text-2xl font-bold', 'text-red-700' => $perluTindakan > 0])>{{ $perluTindakan }}</p>
+            <p @class(['mt-1 text-2xl font-extrabold tracking-[-0.02em]', 'text-red-700' => $perluTindakan > 0])>{{ $perluTindakan }}</p>
             <p class="mt-1 text-xs text-gray-500">Sudah dibayar tapi gagal dikirim</p>
         </a>
     </div>
 
     <div class="mt-6 grid gap-6 lg:grid-cols-3">
         {{-- Grafik omzet 7 hari: batang CSS sederhana, tanpa library tambahan --}}
-        <div class="rounded-lg bg-white p-5 shadow lg:col-span-2">
+        <div class="card p-5 lg:col-span-2">
             <h2 class="font-semibold">Omzet 7 hari terakhir</h2>
             @php($tertinggi = max(1, $omzetHarian->max()))
             <div class="mt-4 flex h-48 items-end gap-2">
@@ -49,7 +49,7 @@
                         <span class="mb-1 text-[10px] text-gray-500 sm:text-xs">
                             {{ $omzet > 0 ? number_format($omzet / 1000, 0, ',', '.').'rb' : '' }}
                         </span>
-                        <div class="w-full rounded-t bg-indigo-500"
+                        <div class="w-full rounded-t bg-sobat-500"
                              style="height: {{ max(2, round($omzet / $tertinggi * 100)) }}%"
                              title="{{ \Illuminate\Support\Carbon::parse($tanggal)->translatedFormat('d M') }}: Rp {{ number_format($omzet, 0, ',', '.') }}"></div>
                     </div>
@@ -65,13 +65,13 @@
         </div>
 
         {{-- Status pesanan --}}
-        <div class="rounded-lg bg-white p-5 shadow">
+        <div class="card p-5">
             <h2 class="font-semibold">Status pesanan</h2>
             <ul class="mt-4 space-y-3 text-sm">
                 @foreach (\App\Enums\StatusPesanan::cases() as $status)
                     <li class="flex items-center justify-between">
                         <x-status-badge :status="$status" />
-                        <a href="{{ route('admin.transaksi.index', ['status_pesanan' => $status->value]) }}" class="font-semibold hover:text-indigo-600">
+                        <a href="{{ route('admin.transaksi.index', ['status_pesanan' => $status->value]) }}" class="font-semibold hover:text-ink-600">
                             {{ $perStatus[$status->value] }}
                         </a>
                     </li>
@@ -87,7 +87,7 @@
 
     <div class="mt-6 grid gap-6 lg:grid-cols-3">
         {{-- Game terlaris --}}
-        <div class="rounded-lg bg-white p-5 shadow">
+        <div class="card p-5">
             <h2 class="font-semibold">Game terlaris</h2>
             <ol class="mt-4 space-y-3 text-sm">
                 @forelse ($gameTerlaris as $game)
@@ -104,10 +104,10 @@
         </div>
 
         {{-- Transaksi terbaru --}}
-        <div class="rounded-lg bg-white p-5 shadow lg:col-span-2">
+        <div class="card p-5 lg:col-span-2">
             <div class="flex items-center justify-between">
                 <h2 class="font-semibold">Transaksi terbaru</h2>
-                <a href="{{ route('admin.transaksi.index') }}" class="text-sm text-indigo-600 hover:underline">Lihat semua</a>
+                <a href="{{ route('admin.transaksi.index') }}" class="text-sm link">Lihat semua</a>
             </div>
             <div class="mt-3 overflow-x-auto">
                 <table class="w-full text-sm">
@@ -115,7 +115,7 @@
                         @forelse ($transaksiTerbaru as $trx)
                             <tr>
                                 <td class="py-2 pr-3">
-                                    <a href="{{ route('admin.transaksi.show', $trx) }}" class="font-mono text-xs text-indigo-600 hover:underline">{{ $trx->kode_transaksi }}</a>
+                                    <a href="{{ route('admin.transaksi.show', $trx) }}" class="font-mono text-xs link">{{ $trx->kode_transaksi }}</a>
                                     <p class="text-xs text-gray-500">{{ $trx->user->name }}</p>
                                 </td>
                                 <td class="py-2 pr-3">{{ $trx->produk->game->nama_game }}<br><span class="text-xs text-gray-500">{{ $trx->produk->nama_paket }}</span></td>

@@ -1,3 +1,83 @@
+/* Font di-host sendiri (tidak memanggil Google Fonts) -> lebih cepat & menjaga privasi pembeli */
+@import '@fontsource-variable/plus-jakarta-sans';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    body {
+        @apply bg-ink-50 font-sans text-ink-900 antialiased;
+    }
+
+    /* Elemen Alpine.js disembunyikan sampai JavaScript siap */
+    [x-cloak] {
+        display: none !important;
+    }
+
+    /* Fokus keyboard selalu terlihat jelas */
+    :focus-visible {
+        @apply outline-none ring-2 ring-ink-900 ring-offset-2 ring-offset-white;
+    }
+}
+
+@layer components {
+    /* ---------- Tombol ---------- */
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    /* Tombol beli: kuning + bayangan arcade yang "ditekan" saat diklik */
+    .btn-sobat {
+        @apply btn border-2 border-ink-900 bg-sobat-500 text-ink-900 shadow-arcade hover:bg-sobat-400 active:translate-x-0.5 active:translate-y-0.5 active:shadow-arcade-sm;
+    }
+
+    .btn-ink {
+        @apply btn bg-ink-900 text-white hover:bg-ink-800;
+    }
+
+    .btn-ghost {
+        @apply btn text-ink-700 hover:bg-ink-100;
+    }
+
+    .btn-sm {
+        @apply px-3.5 py-2 text-sm;
+    }
+
+    /* ---------- Teks & tautan ---------- */
+    .link {
+        @apply font-semibold text-ink-900 underline decoration-sobat-500 decoration-2 underline-offset-[3px] hover:decoration-ink-900;
+    }
+
+    /* ---------- Formulir ---------- */
+    .label {
+        @apply block text-sm font-semibold text-ink-800;
+    }
+
+    .field {
+        @apply block w-full rounded-xl border-ink-200 bg-white text-sm text-ink-900 placeholder:text-ink-400 focus:border-ink-900 focus:ring-ink-900;
+    }
+
+    .field-error {
+        @apply mt-1.5 text-sm font-medium text-rose-700;
+    }
+
+    /* ---------- Kartu & ubin pilihan ---------- */
+    .card {
+        @apply rounded-2xl border border-ink-200 bg-white;
+    }
+
+    /* Ubin nominal / pembayaran. Pasang di elemen SETELAH <input class="peer sr-only"> */
+    .pick {
+        @apply relative h-full cursor-pointer rounded-xl border-2 border-ink-200 bg-white p-3 transition hover:border-ink-400 peer-checked:border-ink-900 peer-checked:bg-sobat-100 peer-checked:shadow-arcade-sm peer-focus-visible:ring-2 peer-focus-visible:ring-ink-900 peer-focus-visible:ring-offset-2;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}

@@ -133,4 +133,35 @@ class OrderTest extends TestCase
             ->assertSee($milikSaya->kode_transaksi)
             ->assertDontSee($milikOrangLain->kode_transaksi);
     }
+
+    public function test_server_harus_dari_daftar_jika_game_punya_pilihan_server(): void
+    {
+        $user = User::factory()->create();
+        $game = Game::factory()->create(['butuh_server' => true, 'pilihan_server' => ['Asia', 'TW/HK/MO']]);
+        $produk = Produk::factory()->for($game)->create();
+
+        $this->actingAs($user)
+            ->post('/order', $this->payload($produk, ['target_server_id' => 'Mars']))
+            ->assertSessionHasErrors('target_server_id');
+
+        $this->actingAs($user)
+            ->post('/order', $this->payload($produk, ['target_server_id' => 'TW/HK/MO']))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('transaksis', ['target_server_id' => 'TW/HK/MO']);
+    }
+
+    public function test_metode_bayar_baru_diterima(): void
+    {
+        $user = User::factory()->create();
+        $produk = $this->buatProduk();
+
+        $this->actingAs($user)
+            ->post('/order', $this->payload($produk, ['metode_bayar' => 'shopeepay']))
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($user)
+            ->post('/order', $this->payload($produk, ['metode_bayar' => 'kartu_kredit']))
+            ->assertSessionHasErrors('metode_bayar');
+    }
 }

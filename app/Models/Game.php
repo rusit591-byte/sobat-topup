@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Game extends Model
 {
@@ -14,9 +16,15 @@ class Game extends Model
     protected $fillable = [
         'nama_game',
         'slug',
+        'publisher',
         'butuh_server',
+        'label_akun',
+        'label_server',
+        'pilihan_server',
+        'petunjuk_id',
         'gambar',
         'is_active',
+        'urutan',
     ];
 
     protected function casts(): array
@@ -24,6 +32,8 @@ class Game extends Model
         return [
             'butuh_server' => 'boolean',
             'is_active' => 'boolean',
+            'pilihan_server' => 'array',
+            'urutan' => 'integer',
         ];
     }
 
@@ -41,5 +51,33 @@ class Game extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    /** Urutan tampil di beranda: kolom urutan dulu, lalu abjad. */
+    public function scopeUrutTampil(Builder $query): Builder
+    {
+        return $query->orderBy('urutan')->orderBy('nama_game');
+    }
+
+    /** $game->gambar_url -> URL gambar sampul, atau null jika belum diunggah. */
+    protected function gambarUrl(): Attribute
+    {
+        return Attribute::get(fn () => $this->gambar ? Storage::disk('public')->url($this->gambar) : null);
+    }
+
+    protected function labelAkunTampil(): Attribute
+    {
+        return Attribute::get(fn () => $this->label_akun ?: 'User ID');
+    }
+
+    protected function labelServerTampil(): Attribute
+    {
+        return Attribute::get(fn () => $this->label_server ?: 'Server ID');
+    }
+
+    /** Pilihan server sebagai daftar bersih (kosong = server diketik bebas). */
+    public function daftarServer(): array
+    {
+        return array_values(array_filter($this->pilihan_server ?? [], fn ($s) => filled($s)));
     }
 }

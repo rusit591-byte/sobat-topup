@@ -11,8 +11,9 @@ class CatalogController extends Controller
     public function index(): View
     {
         $games = Game::active()
-            ->withCount(['produks' => fn ($query) => $query->active()])
-            ->orderBy('nama_game')
+            ->whereHas('produks', fn ($query) => $query->active())
+            ->withMin(['produks as harga_mulai' => fn ($query) => $query->active()], 'harga_jual')
+            ->urutTampil()
             ->get();
 
         return view('catalog.index', compact('games'));
@@ -22,9 +23,17 @@ class CatalogController extends Controller
     {
         abort_unless($game->is_active, 404);
 
-        $produks = $game->produks()->active()->orderBy('harga_jual')->get();
-        $metodeBayar = MetodeBayar::cases();
+        // Tamu yang menekan "Masuk untuk membeli" dibawa kembali ke halaman ini setelah login.
+        if (auth()->guest()) {
+            redirect()->setIntendedUrl(url()->current());
+        }
 
-        return view('catalog.show', compact('game', 'produks', 'metodeBayar'));
+        $produks = $game->produks()->active()->orderBy('harga_jual')->get();
+
+        return view('catalog.show', [
+            'game' => $game,
+            'produks' => $produks,
+            'metodePerGrup' => MetodeBayar::perGrup(),
+        ]);
     }
 }

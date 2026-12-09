@@ -29,6 +29,7 @@ class ProdukRequest extends FormRequest
         return [
             'game_id' => ['required', 'integer', 'exists:games,id'],
             'nama_paket' => ['required', 'string', 'max:100'],
+            'label' => ['nullable', 'string', 'max:20'],
             'kode_sku' => [
                 'required', 'alpha_dash', 'max:50',
                 Rule::unique('produks', 'kode_sku')->ignore($this->route('produk')),

@@ -1,41 +1,25 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="id">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', config('app.name')) - {{ config('app.name') }}</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <title>@hasSection('title')@yield('title') - @endif{{ config('app.name') }}</title>
+    @include('layouts.partials.head')
 </head>
-<body class="bg-gray-100 text-gray-900 antialiased">
-    <nav class="bg-white shadow">
-        <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-            <a href="{{ route('home') }}" class="text-lg font-bold text-indigo-600">Sobat Top Up</a>
+<body class="flex min-h-screen flex-col">
+    <a href="#konten" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">Langsung ke konten</a>
 
-            <div class="flex items-center gap-4 text-sm">
-                @auth
-                    @if (auth()->user()->isAdmin())
-                        <a href="{{ route('admin.dashboard') }}" class="font-semibold text-indigo-600 hover:underline">Panel Admin</a>
-                    @endif
-                    <a href="{{ route('riwayat.index') }}" class="hover:text-indigo-600">Riwayat</a>
-                    <a href="{{ route('profile.edit') }}" class="hover:text-indigo-600">{{ auth()->user()->name }}</a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="text-red-600 hover:underline">Keluar</button>
-                    </form>
-                @else
-                    <a href="{{ route('login') }}" class="hover:text-indigo-600">Masuk</a>
-                    <a href="{{ route('register') }}" class="rounded bg-indigo-600 px-3 py-1.5 text-white hover:bg-indigo-700">Daftar</a>
-                @endauth
-            </div>
-        </div>
-    </nav>
+    @include('layouts.partials.header')
 
-    <main class="mx-auto max-w-6xl px-4 py-8">
+    {{-- Pita lebar penuh (hero beranda / banner game) --}}
+    @yield('hero')
+
+    <main id="konten" class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
         @if (session('status'))
-            <div class="mb-4 rounded bg-green-100 p-3 text-sm text-green-800">{{ session('status') }}</div>
+            <div class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800" role="status">{{ session('status') }}</div>
         @endif
 
         @yield('content')
     </main>
+
+    @include('layouts.partials.footer')
 </body>
 </html>

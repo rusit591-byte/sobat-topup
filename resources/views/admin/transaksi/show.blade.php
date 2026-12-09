@@ -3,10 +3,10 @@
 @section('title', $transaksi->kode_transaksi)
 
 @section('content')
-    <a href="{{ route('admin.transaksi.index') }}" class="text-sm text-indigo-600 hover:underline">&larr; Daftar transaksi</a>
+    <a href="{{ route('admin.transaksi.index') }}" class="text-sm link">&larr; Daftar transaksi</a>
 
     <div class="mt-2 mb-5 flex flex-wrap items-center gap-3">
-        <h1 class="font-mono text-2xl font-bold">{{ $transaksi->kode_transaksi }}</h1>
+        <h1 class="font-mono text-2xl font-extrabold tracking-[-0.02em]">{{ $transaksi->kode_transaksi }}</h1>
         <x-status-badge :status="$transaksi->status_pembayaran" />
         <x-status-badge :status="$transaksi->status_pesanan" />
     </div>
@@ -14,7 +14,7 @@
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="space-y-6 lg:col-span-2">
             {{-- Detail --}}
-            <div class="rounded-lg bg-white p-5 shadow">
+            <div class="card p-5">
                 <h2 class="mb-4 font-semibold">Detail transaksi</h2>
                 <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
                     <div><dt class="text-gray-500">Pembeli</dt><dd class="font-medium">{{ $transaksi->user->name }} <span class="text-gray-500">({{ $transaksi->user->email }})</span></dd></div>
@@ -37,14 +37,14 @@
             </div>
 
             {{-- Riwayat webhook untuk transaksi ini --}}
-            <div class="rounded-lg bg-white p-5 shadow">
+            <div class="card p-5">
                 <h2 class="mb-3 font-semibold">Webhook pembayaran</h2>
                 @forelse ($transaksi->webhookLogs as $log)
                     <a href="{{ route('admin.webhook-logs.show', $log) }}" class="flex items-center justify-between gap-3 border-t py-2 text-sm first:border-t-0 hover:bg-gray-50">
                         <span>
                             <span @class([
                                 'mr-2 rounded px-1.5 py-0.5 font-mono text-xs',
-                                'bg-green-100 text-green-800' => $log->status_code < 300,
+                                'bg-emerald-100 text-emerald-800' => $log->status_code < 300,
                                 'bg-red-100 text-red-800' => $log->status_code >= 300,
                             ])>{{ $log->status_code }}</span>
                             {{ $log->keterangan }}
@@ -57,13 +57,13 @@
             </div>
 
             {{-- Catatan / komplain --}}
-            <div class="rounded-lg bg-white p-5 shadow">
+            <div class="card p-5">
                 <h2 class="mb-3 font-semibold">Catatan</h2>
                 <ul class="space-y-3 text-sm">
                     @forelse ($transaksi->catatanTransaksis as $catatan)
                         <li @class([
                             'rounded-md p-3',
-                            'bg-indigo-50' => $catatan->user->isAdmin(),
+                            'bg-sobat-50' => $catatan->user->isAdmin(),
                             'bg-gray-50' => ! $catatan->user->isAdmin(),
                         ])>
                             <p class="text-xs text-gray-500">
@@ -81,8 +81,8 @@
                 <form method="POST" action="{{ route('catatan.store', $transaksi) }}" class="mt-4">
                     @csrf
                     <textarea name="isi_catatan" rows="2" required maxlength="1000" placeholder="Balas pembeli atau tulis catatan internal..."
-                              class="w-full rounded-md border-gray-300 text-sm">{{ old('isi_catatan') }}</textarea>
-                    <button type="submit" class="mt-2 rounded-md bg-gray-800 px-4 py-2 text-sm text-white hover:bg-gray-900">Kirim catatan</button>
+                              class="field text-sm">{{ old('isi_catatan') }}</textarea>
+                    <button type="submit" class="mt-2 btn-ink btn-sm">Kirim catatan</button>
                 </form>
             </div>
         </div>
@@ -101,7 +101,7 @@
                 </div>
             @endif
 
-            <div class="rounded-lg bg-white p-5 shadow">
+            <div class="card p-5">
                 <h2 class="font-semibold">Ubah status manual</h2>
                 <p class="mt-1 text-xs text-gray-500">Setiap perubahan tercatat otomatis di bagian Catatan beserta alasannya.</p>
 
@@ -110,8 +110,8 @@
                     @method('PATCH')
 
                     <div>
-                        <label for="status_pembayaran" class="block text-sm font-medium">Status pembayaran</label>
-                        <select id="status_pembayaran" name="status_pembayaran" class="mt-1 w-full rounded-md border-gray-300 text-sm">
+                        <label for="status_pembayaran" class="label">Status pembayaran</label>
+                        <select id="status_pembayaran" name="status_pembayaran" class="field mt-1.5 text-sm">
                             @foreach ($daftarStatusPembayaran as $s)
                                 <option value="{{ $s->value }}" @selected(old('status_pembayaran', $transaksi->status_pembayaran->value) === $s->value)>{{ $s->label() }}</option>
                             @endforeach
@@ -119,8 +119,8 @@
                     </div>
 
                     <div>
-                        <label for="status_pesanan" class="block text-sm font-medium">Status pesanan</label>
-                        <select id="status_pesanan" name="status_pesanan" class="mt-1 w-full rounded-md border-gray-300 text-sm">
+                        <label for="status_pesanan" class="label">Status pesanan</label>
+                        <select id="status_pesanan" name="status_pesanan" class="field mt-1.5 text-sm">
                             @foreach ($daftarStatusPesanan as $s)
                                 <option value="{{ $s->value }}" @selected(old('status_pesanan', $transaksi->status_pesanan->value) === $s->value)>{{ $s->label() }}</option>
                             @endforeach
@@ -130,20 +130,20 @@
                     </div>
 
                     <div>
-                        <label for="serial_number" class="block text-sm font-medium">Serial number <span class="font-normal text-gray-500">(opsional)</span></label>
+                        <label for="serial_number" class="label">Serial number <span class="font-normal text-gray-500">(opsional)</span></label>
                         <input type="text" id="serial_number" name="serial_number" value="{{ old('serial_number') }}" maxlength="100"
-                               placeholder="Isi jika top up dikirim manual" class="mt-1 w-full rounded-md border-gray-300 font-mono text-sm">
+                               placeholder="Isi jika top up dikirim manual" class="field mt-1.5 font-mono text-sm">
                     </div>
 
                     <div>
-                        <label for="alasan" class="block text-sm font-medium">Alasan <span class="text-red-600">*</span></label>
+                        <label for="alasan" class="label">Alasan <span class="text-red-600">*</span></label>
                         <textarea id="alasan" name="alasan" rows="3" required minlength="5" maxlength="500"
                                   placeholder="Mis. pembeli kirim bukti transfer, dikonfirmasi manual"
-                                  class="mt-1 w-full rounded-md border-gray-300 text-sm">{{ old('alasan') }}</textarea>
+                                  class="field mt-1.5 text-sm">{{ old('alasan') }}</textarea>
                         <x-input-error :messages="$errors->get('alasan')" class="mt-1" />
                     </div>
 
-                    <button type="submit" class="w-full rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Simpan perubahan status</button>
+                    <button type="submit" class="w-full btn-ink btn-sm">Simpan perubahan status</button>
                 </form>
             </div>
         </div>

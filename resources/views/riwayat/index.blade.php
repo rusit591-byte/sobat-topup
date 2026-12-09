@@ -1,67 +1,69 @@
 @extends('layouts.public')
 
-@section('title', 'Riwayat Transaksi')
+@section('title', 'Riwayat pesanan')
 
 @section('content')
-    <h1 class="mb-4 text-2xl font-bold">Riwayat Transaksi</h1>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-extrabold tracking-[-0.02em]">Riwayat pesanan</h1>
+            <p class="mt-1 text-sm text-ink-600">Semua top up yang pernah kamu buat.</p>
+        </div>
 
-    <form method="GET" action="{{ route('riwayat.index') }}" class="mb-4 flex flex-wrap gap-2">
-        <input type="text" name="search" value="{{ request('search') }}"
-               placeholder="Cari kode / ID akun" class="rounded border-gray-300 text-sm">
-
-        <select name="status_pembayaran" class="rounded border-gray-300 text-sm">
-            <option value="">Semua status bayar</option>
-            @foreach ($daftarStatus as $status)
-                <option value="{{ $status->value }}" @selected(request('status_pembayaran') === $status->value)>
-                    {{ $status->label() }}
-                </option>
-            @endforeach
-        </select>
-
-        <button type="submit" class="rounded bg-gray-800 px-4 py-1.5 text-sm text-white">Filter</button>
-    </form>
-
-    <div class="overflow-x-auto rounded-lg bg-white shadow">
-        <table class="min-w-full divide-y divide-gray-200 text-sm">
-            <thead class="bg-gray-50 text-left text-xs uppercase text-gray-500">
-                <tr>
-                    <th class="px-4 py-3">Kode</th>
-                    <th class="px-4 py-3">Game / Paket</th>
-                    <th class="px-4 py-3">Akun tujuan</th>
-                    <th class="px-4 py-3">Total</th>
-                    <th class="px-4 py-3">Pembayaran</th>
-                    <th class="px-4 py-3">Pesanan</th>
-                    <th class="px-4 py-3">Tanggal</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100">
-                @forelse ($transaksis as $t)
-                    <tr>
-                        <td class="px-4 py-3">
-                            <a href="{{ route('riwayat.show', $t) }}" class="font-medium text-indigo-600 hover:underline">
-                                {{ $t->kode_transaksi }}
-                            </a>
-                        </td>
-                        <td class="px-4 py-3">
-                            {{ $t->produk->game->nama_game }}<br>
-                            <span class="text-gray-500">{{ $t->produk->nama_paket }}</span>
-                        </td>
-                        <td class="px-4 py-3">
-                            {{ $t->target_user_id }}@if ($t->target_server_id) ({{ $t->target_server_id }})@endif
-                        </td>
-                        <td class="px-4 py-3">Rp {{ number_format($t->total_harga, 0, ',', '.') }}</td>
-                        <td class="px-4 py-3"><x-status-badge :status="$t->status_pembayaran" /></td>
-                        <td class="px-4 py-3"><x-status-badge :status="$t->status_pesanan" /></td>
-                        <td class="px-4 py-3 text-gray-500">{{ $t->created_at->format('d M Y H:i') }}</td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="7" class="px-4 py-8 text-center text-gray-500">Belum ada transaksi.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+        <form method="GET" action="{{ route('riwayat.index') }}" class="flex w-full flex-wrap gap-2 sm:w-auto">
+            <label class="min-w-0 flex-1 sm:w-56 sm:flex-none">
+                <span class="sr-only">Cari pesanan</span>
+                <input type="search" name="search" value="{{ request('search') }}" placeholder="Kode pesanan / ID akun" class="field py-2">
+            </label>
+            <label>
+                <span class="sr-only">Status pembayaran</span>
+                <select name="status_pembayaran" class="field py-2 pr-9">
+                    <option value="">Semua status</option>
+                    @foreach ($daftarStatus as $status)
+                        <option value="{{ $status->value }}" @selected(request('status_pembayaran') === $status->value)>{{ $status->label() }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <button type="submit" class="btn-ink btn-sm">Terapkan</button>
+        </form>
     </div>
 
-    <div class="mt-4">{{ $transaksis->links() }}</div>
+    <ul class="mt-6 space-y-3">
+        @forelse ($transaksis as $t)
+            @php
+                // Tampilkan satu status yang paling penting bagi pembeli
+                $statusUtama = $t->status_pembayaran === \App\Enums\StatusPembayaran::Paid ? $t->status_pesanan : $t->status_pembayaran;
+            @endphp
+            <li>
+                <a href="{{ route('riwayat.show', $t) }}" class="card flex items-center gap-4 p-4 transition hover:border-ink-900">
+                    <x-game-cover :game="$t->produk->game" kecil class="h-12 w-12 shrink-0 rounded-xl sm:h-14 sm:w-14" />
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate font-bold">{{ $t->produk->game->nama_game }}</p>
+                        <p class="truncate text-sm text-ink-600">{{ $t->produk->nama_paket }}</p>
+                        <p class="mt-0.5 flex flex-wrap gap-x-3 text-xs text-ink-500">
+                            <span class="font-mono">{{ $t->kode_transaksi }}</span>
+                            <span>{{ $t->created_at->translatedFormat('d M Y, H:i') }}</span>
+                        </p>
+                    </div>
+                    <div class="shrink-0 text-right">
+                        <p class="font-bold">Rp {{ number_format($t->total_harga, 0, ',', '.') }}</p>
+                        <x-status-badge :status="$statusUtama" class="mt-1" />
+                    </div>
+                </a>
+            </li>
+        @empty
+            <li class="card flex flex-col items-center p-10 text-center">
+                <x-logo-mark class="h-16 w-16" />
+                @if (request()->hasAny(['search', 'status_pembayaran']))
+                    <p class="mt-4 font-bold">Tidak ada pesanan yang cocok.</p>
+                    <a href="{{ route('riwayat.index') }}" class="link mt-2 text-sm">Tampilkan semua pesanan</a>
+                @else
+                    <p class="mt-4 font-bold">Belum ada pesanan.</p>
+                    <p class="mt-1 text-sm text-ink-600">Pesanan yang kamu buat akan muncul di sini.</p>
+                    <a href="{{ route('home') }}#game" class="btn-sobat mt-5">Pilih game</a>
+                @endif
+            </li>
+        @endforelse
+    </ul>
+
+    <div class="mt-6">{{ $transaksis->links() }}</div>
 @endsection

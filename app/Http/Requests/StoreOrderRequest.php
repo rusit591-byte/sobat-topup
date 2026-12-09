@@ -29,7 +29,8 @@ class StoreOrderRequest extends FormRequest
             ],
             // huruf, angka, spasi, # _ - .  (cukup untuk ID akun & Riot ID)
             'target_user_id' => ['required', 'string', 'max:50', 'regex:/^[\pL\pN #_\-.]+$/u'],
-            'target_server_id' => ['nullable', 'string', 'max:50', 'regex:/^[\pL\pN_\-.]+$/u'],
+            // spasi & garis miring dibolehkan untuk nama server, mis. "TW/HK/MO"
+            'target_server_id' => ['nullable', 'string', 'max:50', 'regex:/^[\pL\pN _\-.\/]+$/u'],
             'metode_bayar' => ['required', Rule::enum(MetodeBayar::class)],
         ];
     }
@@ -39,9 +40,9 @@ class StoreOrderRequest extends FormRequest
         return [
             'produk_id.required' => 'Pilih salah satu nominal terlebih dahulu.',
             'produk_id.exists' => 'Nominal yang dipilih tidak tersedia.',
-            'target_user_id.required' => 'User ID wajib diisi.',
-            'target_user_id.regex' => 'User ID mengandung karakter yang tidak diizinkan.',
-            'target_server_id.regex' => 'Server ID mengandung karakter yang tidak diizinkan.',
+            'target_user_id.required' => 'ID akun wajib diisi.',
+            'target_user_id.regex' => 'ID akun mengandung karakter yang tidak diizinkan.',
+            'target_server_id.regex' => 'Server mengandung karakter yang tidak diizinkan.',
             'metode_bayar.required' => 'Pilih metode pembayaran.',
         ];
     }
@@ -56,10 +57,19 @@ class StoreOrderRequest extends FormRequest
                 return;
             }
 
-            $produk = Produk::with('game')->find((int) $this->input('produk_id'));
+            $game = Produk::with('game')->find((int) $this->input('produk_id'))?->game;
 
-            if ($produk && $produk->game->butuh_server && blank($this->input('target_server_id'))) {
-                $validator->errors()->add('target_server_id', 'Server ID wajib diisi untuk game ini.');
+            if (! $game?->butuh_server) {
+                return;
+            }
+
+            $server = $this->input('target_server_id');
+            $daftarServer = $game->daftarServer();
+
+            if (blank($server)) {
+                $validator->errors()->add('target_server_id', "{$game->label_server_tampil} wajib diisi untuk game ini.");
+            } elseif ($daftarServer !== [] && ! in_array($server, $daftarServer, true)) {
+                $validator->errors()->add('target_server_id', 'Pilih server yang tersedia di daftar.');
             }
         });
     }

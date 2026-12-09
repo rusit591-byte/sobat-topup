@@ -13,7 +13,7 @@
         .ringkasan td { border: 1px solid #e5e7eb; padding: 6px 8px; width: 20%; }
         .ringkasan .angka { font-size: 12px; font-weight: bold; }
         table.data { width: 100%; border-collapse: collapse; }
-        table.data th { background: #4338ca; color: #fff; text-align: left; padding: 5px; font-size: 8px; text-transform: uppercase; }
+        table.data th { background: #1B1736; color: #fff; text-align: left; padding: 5px; font-size: 8px; text-transform: uppercase; }
         table.data td { border-bottom: 1px solid #e5e7eb; padding: 4px 5px; vertical-align: top; }
         table.data tr:nth-child(even) td { background: #f9fafb; }
         .kanan { text-align: right; }
