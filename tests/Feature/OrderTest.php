@@ -99,11 +99,12 @@ class OrderTest extends TestCase
         $this->assertDatabaseCount('transaksis', 0);
     }
 
-    public function test_tamu_tidak_bisa_order(): void
+    public function test_tamu_tanpa_email_tidak_bisa_order(): void
     {
         $produk = $this->buatProduk();
 
-        $this->post('/order', $this->payload($produk))->assertRedirect(route('login'));
+        // Tamu boleh membeli (lihat PembelianTamuTest), tapi wajib mengisi email.
+        $this->post('/order', $this->payload($produk))->assertSessionHasErrors('email_pembeli');
 
         $this->assertDatabaseCount('transaksis', 0);
     }

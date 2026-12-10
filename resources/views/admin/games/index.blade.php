@@ -9,7 +9,7 @@
     </div>
 
     <form method="GET" class="mb-4 flex gap-2">
-        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama game..." class="w-full max-w-xs field text-sm">
+        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari game atau voucher..." class="w-full max-w-xs field text-sm">
         <button type="submit" class="btn-ink btn-sm">Cari</button>
     </form>
 
@@ -18,7 +18,7 @@
             <thead class="bg-ink-50 text-xs font-semibold text-ink-500">
                 <tr>
                     <th class="px-4 py-3">Game</th>
-                    <th class="px-4 py-3">Slug</th>
+                    <th class="px-4 py-3">Kategori</th>
                     <th class="px-4 py-3">Data akun</th>
                     <th class="px-4 py-3">Urutan</th>
                     <th class="px-4 py-3">Produk</th>
@@ -38,11 +38,18 @@
                                 </div>
                             </div>
                         </td>
-                        <td class="px-4 py-3 font-mono text-xs text-ink-500">{{ $game->slug }}</td>
                         <td class="px-4 py-3 text-xs">
-                            {{ $game->label_akun_tampil }}@if ($game->butuh_server) + {{ $game->label_server_tampil }}@endif
-                            @if ($game->daftarServer())
-                                <span class="block text-ink-500">{{ count($game->daftarServer()) }} pilihan server</span>
+                            {{ $game->kategori?->label() }}
+                            <span class="block font-mono text-ink-500">{{ $game->slug }}</span>
+                        </td>
+                        <td class="px-4 py-3 text-xs">
+                            @if ($game->isVoucher())
+                                <span class="text-ink-500">Tanpa ID, pembeli menerima kode</span>
+                            @else
+                                {{ $game->label_akun_tampil }}@if ($game->butuh_server) + {{ $game->label_server_tampil }}@endif
+                                @if ($game->daftarServer())
+                                    <span class="block text-ink-500">{{ count($game->daftarServer()) }} pilihan server</span>
+                                @endif
                             @endif
                         </td>
                         <td class="px-4 py-3">{{ $game->urutan }}</td>

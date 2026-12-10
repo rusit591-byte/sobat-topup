@@ -11,8 +11,12 @@
             <h2 class="text-sm font-bold">Belanja</h2>
             <ul class="mt-3 space-y-2 text-sm text-ink-600">
                 <li><a href="{{ route('home') }}#game" class="hover:text-ink-900">Semua game</a></li>
+                <li><a href="{{ route('pesanan.cari') }}" class="hover:text-ink-900">Cek pesanan</a></li>
                 <li><a href="{{ route('riwayat.index') }}" class="hover:text-ink-900">Riwayat pesanan</a></li>
                 <li><a href="{{ route('profile.edit') }}" class="hover:text-ink-900">Akun saya</a></li>
+                @if (config('services.cs.whatsapp'))
+                    <li><a href="https://wa.me/{{ config('services.cs.whatsapp') }}" target="_blank" rel="noopener" class="hover:text-ink-900">Hubungi CS (WhatsApp)</a></li>
+                @endif
             </ul>
         </div>
 

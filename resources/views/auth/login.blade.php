@@ -4,6 +4,8 @@
 
     <x-auth-session-status class="mt-4" :status="session('status')" />
 
+    @include('auth.partials.login-sosial')
+
     <form method="POST" action="{{ route('login') }}" class="mt-6 space-y-4">
         @csrf
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\KategoriGame;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,12 +17,14 @@ class Game extends Model
     protected $fillable = [
         'nama_game',
         'slug',
+        'kategori',
         'publisher',
         'butuh_server',
         'label_akun',
         'label_server',
         'pilihan_server',
         'petunjuk_id',
+        'cara_pakai',
         'gambar',
         'is_active',
         'urutan',
@@ -30,6 +33,7 @@ class Game extends Model
     protected function casts(): array
     {
         return [
+            'kategori' => KategoriGame::class,
             'butuh_server' => 'boolean',
             'is_active' => 'boolean',
             'pilihan_server' => 'array',
@@ -73,6 +77,23 @@ class Game extends Model
     protected function labelServerTampil(): Attribute
     {
         return Attribute::get(fn () => $this->label_server ?: 'Server ID');
+    }
+
+    public function isVoucher(): bool
+    {
+        return $this->kategori === KategoriGame::Voucher;
+    }
+
+    /** Voucher tidak butuh ID akun: pembeli menerima kode yang ditukarkan sendiri. */
+    public function butuhIdAkun(): bool
+    {
+        return $this->kategori?->butuhIdAkun() ?? true;
+    }
+
+    /** Judul halaman produk: "Top up Free Fire" atau "Beli Steam Wallet (IDR)". */
+    protected function judulBeli(): Attribute
+    {
+        return Attribute::get(fn () => ($this->isVoucher() ? 'Beli ' : 'Top up ').$this->nama_game);
     }
 
     /** Pilihan server sebagai daftar bersih (kosong = server diketik bebas). */

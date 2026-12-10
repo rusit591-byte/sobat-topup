@@ -83,7 +83,10 @@ class CatalogTest extends TestCase
         Produk::factory()->for($game)->create();
         $user = User::factory()->create();
 
-        $this->get(route('catalog.show', $game))->assertSee('Masuk untuk membeli');
+        // Tamu melihat kolom email (beli tanpa login) dan tautan masuk
+        $this->get(route('catalog.show', $game))
+            ->assertSee('name="email_pembeli"', false)
+            ->assertSee('supaya pesanan tersimpan di Riwayat');
 
         $this->post('/login', ['email' => $user->email, 'password' => 'password'])
             ->assertRedirect(route('catalog.show', $game));

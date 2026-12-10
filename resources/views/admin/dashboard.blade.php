@@ -116,7 +116,7 @@
                             <tr>
                                 <td class="py-2 pr-3">
                                     <a href="{{ route('admin.transaksi.show', $trx) }}" class="font-mono text-xs link">{{ $trx->kode_transaksi }}</a>
-                                    <p class="text-xs text-gray-500">{{ $trx->user->name }}</p>
+                                    <p class="text-xs text-gray-500">{{ $trx->nama_pembeli }}</p>
                                 </td>
                                 <td class="py-2 pr-3">{{ $trx->produk->game->nama_game }}<br><span class="text-xs text-gray-500">{{ $trx->produk->nama_paket }}</span></td>
                                 <td class="whitespace-nowrap py-2 pr-3"><x-rupiah :value="$trx->total_harga" /></td>

@@ -4,11 +4,13 @@ namespace App\Jobs;
 
 use App\Enums\StatusPesanan;
 use App\Exceptions\TopUpGagalException;
+use App\Mail\PesananBerhasil;
 use App\Models\Transaksi;
 use App\Services\SupplierTopUpService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 /**
@@ -49,6 +51,11 @@ class ProsesTopUp implements ShouldQueue
             'status_pesanan' => StatusPesanan::Success,
             'serial_number' => $serial,
         ])->save();
+
+        // Bukti sukses ke pembeli. Untuk voucher, email ini berisi kode vouchernya.
+        if ($transaksi->email_kontak) {
+            Mail::to($transaksi->email_kontak)->queue(new PesananBerhasil($transaksi));
+        }
     }
 
     /** Dipanggil Laravel setelah semua percobaan habis atau saat fail() dipanggil. */

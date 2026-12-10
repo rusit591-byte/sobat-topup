@@ -55,6 +55,20 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     /*
+    | Mode uji coba: tampilkan pita "pembayaran memakai uang mainan" di setiap halaman.
+    | Nyalakan (true) selama Midtrans masih Sandbox, supaya pengunjung tidak mengira
+    | sedang membeli sungguhan.
+    */
+    'mode_uji_coba' => (bool) env('MODE_UJI_COBA', false),
+
+    /*
+    | Proxy yang dipercaya untuk membaca alamat IP & https asli pembeli.
+    | Isi "*" jika hosting meletakkan aplikasi di belakang proxy (mis. alwaysdata).
+    | Kosongkan di laptop / server tanpa proxy.
+    */
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------

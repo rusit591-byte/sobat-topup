@@ -8,6 +8,7 @@
 
     <form method="POST" enctype="multipart/form-data"
           action="{{ $game->exists ? route('admin.games.update', $game) : route('admin.games.store') }}"
+          x-data="{ kategori: @js(old('kategori', $game->kategori?->value ?? 'mobile')) }"
           class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
         @csrf
         @if ($game->exists)
@@ -28,6 +29,19 @@
                 </div>
             </div>
 
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                    <label for="kategori" class="label">Kategori</label>
+                    <select id="kategori" name="kategori" x-model="kategori" required class="field mt-1.5">
+                        @foreach (\App\Enums\KategoriGame::pilihan() as $nilai => $label)
+                            <option value="{{ $nilai }}" @selected(old('kategori', $game->kategori?->value ?? 'mobile') === $nilai)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <p class="mt-1.5 text-xs text-ink-500">Voucher (mis. Steam Wallet, Roblox) tidak meminta ID akun. Pembeli menerima kode.</p>
+                    <x-input-error :messages="$errors->get('kategori')" class="mt-1.5" />
+                </div>
+            </div>
+
             <div>
                 <label for="slug" class="label">Slug (alamat URL)</label>
                 <input type="text" id="slug" name="slug" value="{{ old('slug', $game->slug) }}" maxlength="120" placeholder="dibuat otomatis dari nama" class="field mt-1.5 font-mono">
@@ -35,7 +49,15 @@
                 <x-input-error :messages="$errors->get('slug')" class="mt-1.5" />
             </div>
 
-            <fieldset class="rounded-xl border border-ink-200 p-4">
+            <div x-show="kategori === 'voucher'" x-cloak>
+                <label for="cara_pakai" class="label">Cara pakai voucher <span class="font-normal text-ink-500">(opsional)</span></label>
+                <textarea id="cara_pakai" name="cara_pakai" rows="3" maxlength="1000" class="field mt-1.5"
+                          placeholder="Mis. Buka roblox.com/redeem, masuk ke akunmu, lalu masukkan kode.">{{ old('cara_pakai', $game->cara_pakai) }}</textarea>
+                <p class="mt-1.5 text-xs text-ink-500">Tampil di halaman voucher dan di email berisi kode.</p>
+                <x-input-error :messages="$errors->get('cara_pakai')" class="mt-1.5" />
+            </div>
+
+            <fieldset x-show="kategori !== 'voucher'" class="rounded-xl border border-ink-200 p-4">
                 <legend class="px-1 text-sm font-bold">Data akun yang diminta ke pembeli</legend>
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div>

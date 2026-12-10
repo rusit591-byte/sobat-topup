@@ -65,6 +65,26 @@ enum MetodeBayar: string
         };
     }
 
+    /**
+     * Kode kanal pembayaran di Midtrans Snap (enabled_payments).
+     * DANA dan OVO belum tersedia langsung di Snap, jadi dibayar lewat QRIS
+     * (QR-nya bisa di-scan dari aplikasi DANA / OVO).
+     */
+    public function kanalMidtrans(): string
+    {
+        return match ($this) {
+            self::Qris, self::Dana, self::Ovo => 'other_qris',
+            self::Gopay => 'gopay',
+            self::ShopeePay => 'shopeepay',
+            self::BcaVa => 'bca_va',
+            self::BriVa => 'bri_va',
+            self::BniVa => 'bni_va',
+            self::MandiriVa => 'echannel',
+            self::Alfamart => 'alfamart',
+            self::Indomaret => 'indomaret',
+        };
+    }
+
     /** @return array<string, list<self>> ['QRIS' => [...], 'E-wallet' => [...], ...] */
     public static function perGrup(): array
     {

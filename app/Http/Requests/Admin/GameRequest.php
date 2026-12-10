@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Enums\KategoriGame;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -25,13 +26,23 @@ class GameRequest extends FormRequest
             ->values()
             ->all();
 
+        // Kategori kosong -> anggap game mobile (kategori paling umum).
+        $kategori = $this->input('kategori') ?: KategoriGame::Mobile->value;
+
+        // Voucher tidak meminta ID akun maupun server ke pembeli.
+        if ($kategori === KategoriGame::Voucher->value) {
+            $pilihanServer = [];
+        }
+
         $this->merge([
             // Slug kosong -> dibuat otomatis dari nama game.
             'slug' => Str::slug((string) ($this->input('slug') ?: $this->input('nama_game'))),
             'pilihan_server' => $pilihanServer ?: null,
             // Ada pilihan server -> otomatis butuh server.
             // Checkbox yang tidak dicentang tidak dikirim browser -> jadikan false.
-            'butuh_server' => $this->boolean('butuh_server') || $pilihanServer !== [],
+            'kategori' => $kategori,
+            'butuh_server' => $kategori !== KategoriGame::Voucher->value
+                && ($this->boolean('butuh_server') || $pilihanServer !== []),
             'is_active' => $this->boolean('is_active'),
             'hapus_gambar' => $this->boolean('hapus_gambar'),
             'urutan' => $this->input('urutan') ?? 0,
@@ -46,6 +57,7 @@ class GameRequest extends FormRequest
                 'required', 'alpha_dash', 'max:120',
                 Rule::unique('games', 'slug')->ignore($this->route('game')),
             ],
+            'kategori' => ['required', Rule::enum(KategoriGame::class)],
             'publisher' => ['nullable', 'string', 'max:100'],
             'butuh_server' => ['boolean'],
             'label_akun' => ['nullable', 'string', 'max:30'],
@@ -54,6 +66,7 @@ class GameRequest extends FormRequest
             // Karakter dibatasi sama dengan aturan Server ID di form order
             'pilihan_server.*' => ['string', 'max:30', 'regex:/^[\pL\pN _\-.\/]+$/u'],
             'petunjuk_id' => ['nullable', 'string', 'max:255'],
+            'cara_pakai' => ['nullable', 'string', 'max:1000'],
             'urutan' => ['integer', 'min:0', 'max:999'],
             'is_active' => ['boolean'],
             'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
@@ -78,6 +91,7 @@ class GameRequest extends FormRequest
             'label_server' => 'nama kolom server',
             'pilihan_server' => 'pilihan server',
             'petunjuk_id' => 'petunjuk ID',
+            'cara_pakai' => 'cara pakai',
             'gambar' => 'gambar sampul',
         ];
     }

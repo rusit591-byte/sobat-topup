@@ -6,6 +6,7 @@
     @include('layouts.partials.head')
 </head>
 <body class="flex min-h-screen flex-col">
+    @include('layouts.partials.pita-uji-coba')
     @include('layouts.partials.header')
 
     <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">

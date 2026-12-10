@@ -1,15 +1,16 @@
 <header class="sticky top-0 z-30 border-b border-ink-200 bg-white/95 backdrop-blur">
-    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <a href="{{ route('home') }}" class="rounded-lg">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
+        <a href="{{ route('home') }}" class="shrink-0 rounded-lg">
             <x-logo />
         </a>
 
-        <nav class="flex items-center gap-1 text-sm" aria-label="Navigasi utama">
+        <nav class="flex items-center gap-0.5 whitespace-nowrap text-sm sm:gap-1" aria-label="Navigasi utama">
+            <a href="{{ route('pesanan.cari') }}" @class(['btn-ghost btn-sm px-2.5 sm:px-3.5', 'bg-ink-100 text-ink-900' => request()->routeIs('pesanan.*')])>Cek pesanan</a>
             @auth
                 @if (auth()->user()->isAdmin())
                     <a href="{{ route('admin.dashboard') }}" class="btn-ghost btn-sm hidden sm:inline-flex">Panel admin</a>
                 @endif
-                <a href="{{ route('riwayat.index') }}" @class(['btn-ghost btn-sm', 'bg-ink-100 text-ink-900' => request()->routeIs('riwayat.*')])>Riwayat</a>
+                <a href="{{ route('riwayat.index') }}" @class(['btn-ghost btn-sm hidden sm:inline-flex', 'bg-ink-100 text-ink-900' => request()->routeIs('riwayat.*')])>Riwayat</a>
 
                 <div x-data="{ buka: false }" class="relative" @keydown.escape="buka = false">
                     <button type="button" @click="buka = ! buka" :aria-expanded="buka"
@@ -35,8 +36,8 @@
                     </div>
                 </div>
             @else
-                <a href="{{ route('login') }}" class="btn-ghost btn-sm">Masuk</a>
-                <a href="{{ route('register') }}" class="btn-ink btn-sm">Daftar</a>
+                <a href="{{ route('login') }}" class="btn-ghost btn-sm px-2.5 sm:px-3.5">Masuk</a>
+                <a href="{{ route('register') }}" class="btn-ink btn-sm hidden sm:inline-flex">Daftar</a>
             @endauth
         </nav>
     </div>

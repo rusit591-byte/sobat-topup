@@ -2,20 +2,25 @@
 
 namespace Database\Seeders;
 
+use App\Enums\KategoriGame;
 use App\Models\Game;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 /**
- * Katalog contoh. Harga di sini HANYA contoh untuk demo,
- * sesuaikan dengan harga supplier sebelum toko dibuka.
+ * Katalog contoh. Nominal & harga di sini HANYA contoh untuk demo.
+ * Sebelum toko dibuka, samakan daftar produk (nominal, SKU, harga modal)
+ * dengan daftar harga supplier, karena supplier hanya bisa mengirim produk yang mereka punya.
  *
  * Format produk: [nama_paket, kode_sku, harga_jual, label (opsional)]
- * Harga modal dihitung otomatis: kira-kira 95% dari harga jual.
+ * Harga modal dihitung otomatis dari harga jual x faktor_modal (default 0,95).
+ * Voucher memakai faktor 0,97 karena untungnya tipis: harga jual hanya sedikit di atas nilai voucher.
  */
 class GameSeeder extends Seeder
 {
     private const SERVER_HOYOVERSE = ['Asia', 'America', 'Europe', 'TW/HK/MO'];
+
+    private const SERVER_WUWA = ['Asia', 'America', 'Europe', 'HMT', 'SEA'];
 
     public function run(): void
     {
@@ -107,6 +112,7 @@ class GameSeeder extends Seeder
             ],
             [
                 'nama_game' => 'Valorant',
+                'kategori' => KategoriGame::Pc,
                 'publisher' => 'Riot Games',
                 'label_akun' => 'Riot ID',
                 'petunjuk_id' => 'Riot ID berupa nama dan tagline, contoh NamaKamu#1234. Tulis lengkap beserta tanda #.',
@@ -126,19 +132,165 @@ class GameSeeder extends Seeder
                     ['2750 CP', 'CODM-2750', 400000], ['7000 CP', 'CODM-7000', 1000000, 'Hemat'],
                 ],
             ],
+
+            [
+                'nama_game' => 'Zenless Zone Zero',
+                'publisher' => 'HoYoverse',
+                'label_akun' => 'UID',
+                'label_server' => 'Server',
+                'pilihan_server' => self::SERVER_HOYOVERSE,
+                'petunjuk_id' => 'UID ada di pojok kiri bawah layar menu, atau di halaman profil Proxy.',
+                'produk' => [
+                    ['60 Monochrome', 'ZZZ-60', 16000], ['330 Monochrome', 'ZZZ-330', 79000],
+                    ['1090 Monochrome', 'ZZZ-1090', 249000], ['2240 Monochrome', 'ZZZ-2240', 479000],
+                    ['3880 Monochrome', 'ZZZ-3880', 799000], ['8080 Monochrome', 'ZZZ-8080', 1599000, 'Hemat'],
+                    ['Inter-Knot Membership', 'ZZZ-IKM', 79000, 'Terlaris'],
+                ],
+            ],
+            [
+                'nama_game' => 'Wuthering Waves',
+                'publisher' => 'Kuro Games',
+                'label_akun' => 'UID',
+                'label_server' => 'Server',
+                'pilihan_server' => self::SERVER_WUWA,
+                'petunjuk_id' => 'UID ada di pojok kanan bawah layar saat bermain, atau di menu Terminal.',
+                'produk' => [
+                    ['60 Lunite', 'WW-60', 16000], ['330 Lunite', 'WW-330', 79000],
+                    ['1090 Lunite', 'WW-1090', 249000], ['2240 Lunite', 'WW-2240', 479000],
+                    ['3880 Lunite', 'WW-3880', 799000], ['8080 Lunite', 'WW-8080', 1599000, 'Hemat'],
+                    ['Lunite Subscription', 'WW-SUB', 79000, 'Terlaris'],
+                ],
+            ],
+            [
+                'nama_game' => 'Magic Chess: Go Go',
+                'publisher' => 'Moonton',
+                'label_akun' => 'User ID',
+                'label_server' => 'Zone ID',
+                'petunjuk_id' => 'Ketuk foto profil di lobi. User ID dan Zone ID ada di bawah nama, contoh 12345678 (1234).',
+                'produk' => [
+                    ['5 Diamonds', 'MCGG-5', 1500], ['12 Diamonds', 'MCGG-12', 3400], ['19 Diamonds', 'MCGG-19', 5300],
+                    ['28 Diamonds', 'MCGG-28', 7800], ['44 Diamonds', 'MCGG-44', 11900], ['59 Diamonds', 'MCGG-59', 15900],
+                    ['86 Diamonds', 'MCGG-86', 21000, 'Terlaris'], ['172 Diamonds', 'MCGG-172', 41500],
+                    ['257 Diamonds', 'MCGG-257', 61500], ['344 Diamonds', 'MCGG-344', 82500],
+                    ['514 Diamonds', 'MCGG-514', 123000], ['706 Diamonds', 'MCGG-706', 163000],
+                    ['2195 Diamonds', 'MCGG-2195', 495000, 'Hemat'],
+                ],
+            ],
+            [
+                'nama_game' => 'Blood Strike',
+                'publisher' => 'NetEase Games',
+                'label_akun' => 'User ID',
+                'petunjuk_id' => 'Ketuk foto profil di lobi. User ID berupa deretan angka di bawah nama.',
+                'produk' => [
+                    ['100 Gold', 'BS-100', 14900], ['300 Gold', 'BS-300', 44500], ['500 Gold', 'BS-500', 74000],
+                    ['1000 Gold', 'BS-1000', 148000, 'Terlaris'], ['2000 Gold', 'BS-2000', 295000],
+                    ['5000 Gold', 'BS-5000', 735000, 'Hemat'],
+                ],
+            ],
+            [
+                'nama_game' => 'Arena Breakout',
+                'publisher' => 'Level Infinite',
+                'label_akun' => 'Player ID',
+                'petunjuk_id' => 'Ketuk foto profil di pojok kiri atas lobi. Player ID ada di bawah nama pemain.',
+                'produk' => [
+                    ['60 Bonds', 'AB-60', 14500], ['310 Bonds', 'AB-310', 72000, 'Terlaris'], ['630 Bonds', 'AB-630', 145000],
+                    ['1580 Bonds', 'AB-1580', 360000], ['3200 Bonds', 'AB-3200', 720000],
+                    ['6500 Bonds', 'AB-6500', 1440000, 'Hemat'],
+                ],
+            ],
+            [
+                'nama_game' => 'Sausage Man',
+                'publisher' => 'XD Inc.',
+                'label_akun' => 'Player ID',
+                'petunjuk_id' => 'Ketuk foto profil di lobi. Player ID ada di bawah nama pemain.',
+                'produk' => [
+                    ['60 Candy', 'SM-60', 14500], ['300 Candy', 'SM-300', 72000, 'Terlaris'], ['980 Candy', 'SM-980', 225000],
+                    ['1980 Candy', 'SM-1980', 450000], ['3280 Candy', 'SM-3280', 735000],
+                    ['6480 Candy', 'SM-6480', 1450000, 'Hemat'],
+                ],
+            ],
+            [
+                'nama_game' => 'Point Blank',
+                'kategori' => KategoriGame::Pc,
+                'publisher' => 'Zepetto',
+                'label_akun' => 'ID Point Blank',
+                'petunjuk_id' => 'Pakai ID yang kamu ketik saat login ke Point Blank, bukan nickname di dalam game.',
+                'produk' => [
+                    ['1.200 PB Cash', 'PB-1200', 10000], ['2.400 PB Cash', 'PB-2400', 20000],
+                    ['6.000 PB Cash', 'PB-6000', 50000, 'Terlaris'], ['12.000 PB Cash', 'PB-12000', 100000],
+                    ['24.000 PB Cash', 'PB-24000', 200000], ['60.000 PB Cash', 'PB-60000', 500000, 'Hemat'],
+                ],
+            ],
+
+            // ---------- Voucher & gift card: tanpa ID akun, pembeli menerima kode ----------
+            [
+                'nama_game' => 'Steam Wallet (IDR)',
+                'kategori' => KategoriGame::Voucher,
+                'publisher' => 'Valve',
+                'cara_pakai' => 'Di Steam, buka nama akunmu > Detail akun > Tambah dana ke Dompet Steam > Tukarkan kode, lalu masukkan kode. Bisa juga langsung di store.steampowered.com/account/redeemwalletcode. Hanya untuk akun Steam dengan mata uang Rupiah.',
+                'faktor_modal' => 0.97,
+                'produk' => self::voucher('STEAM', 'Steam Wallet IDR', [6000, 8000, 12000, 45000, 60000, 90000, 120000, 250000, 400000, 600000], [60000 => 'Terlaris', 120000 => 'Populer']),
+            ],
+            [
+                'nama_game' => 'Roblox Gift Card (IDR)',
+                'kategori' => KategoriGame::Voucher,
+                'publisher' => 'Roblox',
+                'cara_pakai' => 'Buka roblox.com/redeem di browser, masuk ke akun Roblox-mu, lalu masukkan kode. Saldonya bisa dipakai membeli Robux atau Roblox Premium. Hanya untuk akun Roblox dengan mata uang Rupiah (IDR).',
+                'faktor_modal' => 0.97,
+                'produk' => self::voucher('RBX', 'Roblox IDR', [50000, 100000, 200000, 300000, 500000], [100000 => 'Terlaris']),
+            ],
+            [
+                'nama_game' => 'Google Play',
+                'kategori' => KategoriGame::Voucher,
+                'publisher' => 'Google',
+                'cara_pakai' => 'Buka aplikasi Play Store, ketuk foto profil > Pembayaran & langganan > Tukarkan kode hadiah, lalu masukkan kode. Hanya untuk akun Google Play wilayah Indonesia.',
+                'faktor_modal' => 0.97,
+                'produk' => self::voucher('GPLAY', 'Google Play IDR', [10000, 20000, 50000, 100000, 150000, 300000, 500000], [50000 => 'Terlaris']),
+            ],
+            [
+                'nama_game' => 'Garena Shells',
+                'kategori' => KategoriGame::Voucher,
+                'publisher' => 'Garena',
+                'cara_pakai' => 'Tukarkan kode di halaman isi ulang Shells resmi Garena, lalu pakai Shells untuk membeli item di game Garena seperti Free Fire.',
+                'faktor_modal' => 0.97,
+                'produk' => [
+                    ['33 Shells', 'SHELL-33', 10300], ['66 Shells', 'SHELL-66', 20600, 'Terlaris'],
+                    ['165 Shells', 'SHELL-165', 51500], ['330 Shells', 'SHELL-330', 103000],
+                ],
+            ],
+            [
+                'nama_game' => 'UniPin Voucher',
+                'kategori' => KategoriGame::Voucher,
+                'publisher' => 'UniPin',
+                'cara_pakai' => 'Buka unipin.com, pilih game tujuan, pilih pembayaran UniPin Voucher, lalu masukkan kode.',
+                'faktor_modal' => 0.97,
+                'produk' => self::voucher('UPIN', 'UniPin IDR', [10000, 20000, 50000, 100000, 300000, 500000], [50000 => 'Terlaris']),
+            ],
+            [
+                'nama_game' => 'Razer Gold (IDR)',
+                'kategori' => KategoriGame::Voucher,
+                'publisher' => 'Razer',
+                'cara_pakai' => 'Masuk ke gold.razer.com, pilih Reload, lalu masukkan kode. Saldo bisa dipakai di game dan toko yang menerima Razer Gold.',
+                'faktor_modal' => 0.97,
+                'produk' => self::voucher('RZR', 'Razer Gold IDR', [10000, 20000, 50000, 100000, 200000, 500000], [100000 => 'Terlaris']),
+            ],
         ];
 
         foreach ($katalog as $urutan => $item) {
+            $kategori = $item['kategori'] ?? KategoriGame::Mobile;
+
             $game = Game::updateOrCreate(
                 ['slug' => Str::slug($item['nama_game'])],
                 [
                     'nama_game' => $item['nama_game'],
+                    'kategori' => $kategori,
                     'publisher' => $item['publisher'],
-                    'label_akun' => $item['label_akun'],
+                    'label_akun' => $item['label_akun'] ?? null,
                     'label_server' => $item['label_server'] ?? null,
                     'pilihan_server' => $item['pilihan_server'] ?? null,
                     'butuh_server' => isset($item['label_server']),
-                    'petunjuk_id' => $item['petunjuk_id'],
+                    'petunjuk_id' => $item['petunjuk_id'] ?? null,
+                    'cara_pakai' => $item['cara_pakai'] ?? null,
                     'urutan' => $urutan + 1,
                     'is_active' => true,
                 ],
@@ -152,12 +304,29 @@ class GameSeeder extends Seeder
                     [
                         'nama_paket' => $namaPaket,
                         'label' => $produk[3] ?? null,
-                        'harga_modal' => (int) (floor($jual * 0.95 / 100) * 100),
+                        'harga_modal' => (int) (floor($jual * ($item['faktor_modal'] ?? 0.95) / 100) * 100),
                         'harga_jual' => $jual,
                         'is_active' => true,
                     ],
                 );
             }
         }
+    }
+
+    /**
+     * Produk voucher dari daftar nominal, mis. 60000 -> ['Steam Wallet IDR 60.000', 'STEAM-60000', 61800].
+     * Harga jual = nilai voucher + 3% (dibulatkan ke atas per Rp100).
+     *
+     * @param  int[]  $nominal
+     * @param  array<int, string>  $label  nominal => label ubin
+     */
+    private static function voucher(string $prefixSku, string $namaDepan, array $nominal, array $label = []): array
+    {
+        return array_map(fn (int $n) => [
+            $namaDepan.' '.number_format($n, 0, ',', '.'),
+            "{$prefixSku}-{$n}",
+            (int) (ceil($n * 1.03 / 100) * 100),
+            $label[$n] ?? null,
+        ], $nominal);
     }
 }

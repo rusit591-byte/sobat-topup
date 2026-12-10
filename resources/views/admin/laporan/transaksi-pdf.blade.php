@@ -69,9 +69,9 @@
                     <td>{{ $loop->iteration }}</td>
                     <td class="mono">{{ $trx->kode_transaksi }}</td>
                     <td>{{ $trx->created_at->format('d/m/Y H:i') }}</td>
-                    <td>{{ $trx->user->name }}</td>
+                    <td>{{ $trx->nama_pembeli }}</td>
                     <td>{{ $trx->produk->game->nama_game }}<br><span class="muted">{{ $trx->produk->nama_paket }}</span></td>
-                    <td class="mono">{{ $trx->target_user_id }}@if ($trx->target_server_id) ({{ $trx->target_server_id }})@endif</td>
+                    <td class="mono">{{ $trx->tujuan_tampil }}</td>
                     <td>{{ \App\Enums\MetodeBayar::tryFrom($trx->metode_bayar)?->label() ?? $trx->metode_bayar }}</td>
                     <td class="kanan">Rp {{ number_format($trx->total_harga, 0, ',', '.') }}</td>
                     <td>{{ $trx->status_pembayaran->label() }}</td>

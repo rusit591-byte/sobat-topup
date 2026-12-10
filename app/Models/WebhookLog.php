@@ -14,6 +14,12 @@ class WebhookLog extends Model
 
     public const SOURCE_PAYMENT = 'payment_gateway';
 
+    /** Notifikasi yang dikirim Midtrans ke /api/webhook/midtrans */
+    public const SOURCE_MIDTRANS = 'midtrans';
+
+    /** Status yang kita tanyakan sendiri ke API Midtrans (cadangan jika notifikasi tidak sampai) */
+    public const SOURCE_MIDTRANS_CEK = 'midtrans_cek_status';
+
     protected $fillable = [
         'transaksi_id',
         'source',
@@ -39,17 +45,44 @@ class WebhookLog extends Model
      * Mencatat SETIAP webhook yang masuk (diterima, ditolak, atau error)
      * sebagai jejak audit. Dipanggil dari middleware, form request, dan controller.
      */
-    public static function catat(Request $request, int $statusCode, string $keterangan, ?int $transaksiId = null): self
-    {
+    public static function catat(
+        Request $request,
+        int $statusCode,
+        string $keterangan,
+        ?int $transaksiId = null,
+        string $source = self::SOURCE_PAYMENT,
+        ?string $eventId = null,
+    ): self {
         $payload = $request->json()->all();
-        $eventId = $payload['event_id'] ?? null;
+
+        return self::catatPayload(
+            // Body yang bukan JSON tetap disimpan (dipotong) untuk investigasi.
+            $payload ?: ['raw' => Str::limit($request->getContent(), 2000)],
+            $statusCode,
+            $keterangan,
+            $transaksiId,
+            $source,
+            $eventId ?? (is_string($payload['event_id'] ?? null) ? $payload['event_id'] : null),
+        );
+    }
+
+    /** Sama seperti catat(), tapi dari data yang sudah berupa array (mis. hasil cek status). */
+    public static function catatPayload(
+        array $payload,
+        int $statusCode,
+        string $keterangan,
+        ?int $transaksiId,
+        string $source,
+        ?string $eventId = null,
+    ): self {
+        // Signature tidak perlu ikut disimpan di log.
+        unset($payload['signature_key']);
 
         return self::create([
             'transaksi_id' => $transaksiId,
-            'source' => self::SOURCE_PAYMENT,
-            'event_id' => is_string($eventId) ? Str::limit($eventId, 100, '') : null,
-            // Body yang bukan JSON tetap disimpan (dipotong) untuk investigasi.
-            'payload_json' => $payload ?: ['raw' => Str::limit($request->getContent(), 2000)],
+            'source' => $source,
+            'event_id' => $eventId !== null ? Str::limit($eventId, 100, '') : null,
+            'payload_json' => $payload,
             'status_code' => $statusCode,
             'keterangan' => Str::limit($keterangan, 250),
         ]);

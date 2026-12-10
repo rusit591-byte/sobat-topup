@@ -36,5 +36,9 @@ class DatabaseSeeder extends Seeder
         $dasar->count(3)->paid()->create();
         $dasar->count(5)->create();
         $dasar->count(3)->expired()->create();
+
+        // Pembeli tanpa akun (beli sebagai tamu)
+        $dasar->count(6)->tamu()->success()->create();
+        $dasar->count(2)->tamu()->create();
     }
 }

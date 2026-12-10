@@ -41,4 +41,35 @@ return [
         'webhook_secret' => env('PAYMENT_WEBHOOK_SECRET'),
     ],
 
+    // Payment gateway Midtrans (Snap). Kunci diambil dari dashboard Midtrans:
+    // Settings > Access Keys. Selama MIDTRANS_IS_PRODUCTION=false, semua pembayaran
+    // memakai Sandbox (uang mainan). Server key RAHASIA: hanya di .env.
+    'midtrans' => [
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'client_key' => env('MIDTRANS_CLIENT_KEY'),
+        'is_production' => (bool) env('MIDTRANS_IS_PRODUCTION', false),
+        // Batas waktu membayar setelah halaman pembayaran dibuka (menit).
+        'expiry_menit' => (int) env('MIDTRANS_EXPIRY_MENIT', 60),
+    ],
+
+    // Login dengan Google / Facebook (Laravel Socialite).
+    // redirect diawali "/" -> otomatis memakai alamat situs yang sedang dibuka,
+    // mis. http://localhost:8000/auth/google/callback
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => '/auth/google/callback',
+    ],
+
+    'facebook' => [
+        'client_id' => env('FACEBOOK_CLIENT_ID'),
+        'client_secret' => env('FACEBOOK_CLIENT_SECRET'),
+        'redirect' => '/auth/facebook/callback',
+    ],
+
+    // Nomor WhatsApp customer service, format 628xxxxxxxxxx. Kosongkan jika belum ada.
+    'cs' => [
+        'whatsapp' => env('CS_WHATSAPP'),
+    ],
+
 ];

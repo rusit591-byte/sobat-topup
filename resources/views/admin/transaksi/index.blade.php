@@ -15,7 +15,7 @@
     <form method="GET" class="mb-4 grid gap-3 card p-4 sm:grid-cols-2 lg:grid-cols-6">
         <div class="lg:col-span-2">
             <label class="text-xs text-gray-500">Cari</label>
-            <input type="text" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Kode TRX / ID akun / ref bayar"
+            <input type="text" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Kode TRX / ID akun / email / ref bayar"
                    class="field mt-1.5 text-sm">
         </div>
         <div>
@@ -86,9 +86,9 @@
                         <td class="px-4 py-3">
                             <a href="{{ route('admin.transaksi.show', $trx) }}" class="whitespace-nowrap font-mono text-xs link">{{ $trx->kode_transaksi }}</a>
                         </td>
-                        <td class="px-4 py-3">{{ $trx->user->name }}</td>
+                        <td class="px-4 py-3">{{ $trx->nama_pembeli }}</td>
                         <td class="px-4 py-3">{{ $trx->produk->game->nama_game }}<br><span class="text-xs text-gray-500">{{ $trx->produk->nama_paket }}</span></td>
-                        <td class="px-4 py-3 font-mono text-xs">{{ $trx->target_user_id }}@if ($trx->target_server_id) ({{ $trx->target_server_id }})@endif</td>
+                        <td class="px-4 py-3 font-mono text-xs">{{ $trx->tujuan_tampil }}</td>
                         <td class="whitespace-nowrap px-4 py-3 text-right"><x-rupiah :value="$trx->total_harga" /></td>
                         <td class="space-y-1 px-4 py-3">
                             <x-status-badge :status="$trx->status_pembayaran" />

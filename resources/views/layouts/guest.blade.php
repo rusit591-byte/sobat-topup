@@ -6,6 +6,7 @@
     @include('layouts.partials.head')
 </head>
 <body>
+    @include('layouts.partials.pita-uji-coba')
     <div class="flex min-h-screen flex-col items-center px-4 py-10 sm:justify-center">
         <a href="{{ route('home') }}" class="rounded-lg">
             <x-logo />

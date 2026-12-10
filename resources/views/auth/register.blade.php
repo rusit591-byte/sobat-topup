@@ -2,6 +2,8 @@
     <h1 class="text-2xl font-extrabold tracking-[-0.03em]">Buat akun</h1>
     <p class="mt-1 text-sm text-ink-600">Gratis. Dengan akun, semua pesananmu tersimpan rapi di Riwayat.</p>
 
+    @include('auth.partials.login-sosial')
+
     <form method="POST" action="{{ route('register') }}" class="mt-6 space-y-4">
         @csrf
 

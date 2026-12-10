@@ -17,9 +17,21 @@
             <div class="card p-5">
                 <h2 class="mb-4 font-semibold">Detail transaksi</h2>
                 <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-                    <div><dt class="text-gray-500">Pembeli</dt><dd class="font-medium">{{ $transaksi->user->name }} <span class="text-gray-500">({{ $transaksi->user->email }})</span></dd></div>
+                    <div>
+                        <dt class="text-gray-500">Pembeli</dt>
+                        <dd class="font-medium">
+                            {{ $transaksi->nama_pembeli }}
+                            @if (! $transaksi->user)
+                                <span class="ml-1 rounded-full bg-ink-100 px-2 py-0.5 text-xs font-semibold text-ink-700">tanpa akun</span>
+                            @endif
+                            <span class="block text-gray-500">{{ $transaksi->email_kontak ?? '-' }}</span>
+                            @if ($transaksi->whatsapp_pembeli)
+                                <a href="https://wa.me/{{ $transaksi->whatsapp_pembeli }}" target="_blank" rel="noopener" class="link text-sm">WhatsApp +{{ $transaksi->whatsapp_pembeli }}</a>
+                            @endif
+                        </dd>
+                    </div>
                     <div><dt class="text-gray-500">Produk</dt><dd class="font-medium">{{ $transaksi->produk->game->nama_game }} &middot; {{ $transaksi->produk->nama_paket }}</dd></div>
-                    <div><dt class="text-gray-500">Akun tujuan</dt><dd class="font-mono">{{ $transaksi->target_user_id }}@if ($transaksi->target_server_id) ({{ $transaksi->target_server_id }})@endif</dd></div>
+                    <div><dt class="text-gray-500">{{ $transaksi->isVoucher() ? 'Dikirim sebagai' : 'Akun tujuan' }}</dt><dd class="font-mono">{{ $transaksi->tujuan_tampil }}</dd></div>
                     <div><dt class="text-gray-500">Metode bayar</dt><dd>{{ \App\Enums\MetodeBayar::tryFrom($transaksi->metode_bayar)?->label() ?? $transaksi->metode_bayar }}</dd></div>
                     <div><dt class="text-gray-500">Total bayar</dt><dd class="font-semibold"><x-rupiah :value="$transaksi->total_harga" /></dd></div>
                     <div>
@@ -30,7 +42,7 @@
                         </dd>
                     </div>
                     <div><dt class="text-gray-500">Ref. pembayaran</dt><dd class="font-mono text-xs">{{ $transaksi->payment_ref ?? '-' }}</dd></div>
-                    <div><dt class="text-gray-500">Serial number</dt><dd class="font-mono text-xs">{{ $transaksi->serial_number ?? '-' }}</dd></div>
+                    <div><dt class="text-gray-500">{{ $transaksi->isVoucher() ? 'Kode voucher' : 'Serial number' }}</dt><dd class="font-mono text-xs">{{ $transaksi->serial_number ?? '-' }}</dd></div>
                     <div><dt class="text-gray-500">Dibuat</dt><dd>{{ $transaksi->created_at->format('d M Y H:i:s') }}</dd></div>
                     <div><dt class="text-gray-500">Dibayar</dt><dd>{{ $transaksi->paid_at?->format('d M Y H:i:s') ?? '-' }}</dd></div>
                 </dl>
@@ -130,9 +142,9 @@
                     </div>
 
                     <div>
-                        <label for="serial_number" class="label">Serial number <span class="font-normal text-gray-500">(opsional)</span></label>
+                        <label for="serial_number" class="label">{{ $transaksi->isVoucher() ? 'Kode voucher' : 'Serial number' }} <span class="font-normal text-gray-500">(opsional)</span></label>
                         <input type="text" id="serial_number" name="serial_number" value="{{ old('serial_number') }}" maxlength="100"
-                               placeholder="Isi jika top up dikirim manual" class="field mt-1.5 font-mono text-sm">
+                               placeholder="{{ $transaksi->isVoucher() ? 'Isi jika kode voucher dikirim manual' : 'Isi jika top up dikirim manual' }}" class="field mt-1.5 font-mono text-sm">
                     </div>
 
                     <div>
