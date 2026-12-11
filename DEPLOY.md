@@ -42,10 +42,13 @@ php artisan test
 git add -A
 git commit -m "siap deploy"
 git remote add origin https://github.com/USERNAME/sobat-topup.git
-git push -u origin master
+git branch -M main
+git push -u origin main
 ```
 
 Saat pertama kali `push`, Windows membuka jendela login GitHub. Masuk saja.
+Kalau muncul `remote origin already exists`, abaikan: alamat GitHub sudah tersambung.
+Setelah push, pastikan di GitHub **tidak ada file `.env`** (yang boleh hanya `.env.example` dan `env.produksi.example`).
 
 ---
 
@@ -55,36 +58,73 @@ Buka admin.alwaysdata.com, lalu:
 
 | Menu | Yang dilakukan |
 | --- | --- |
-| **Environment > PHP** | Pilih versi **8.3** (dipakai saat menjalankan `php` lewat SSH). |
-| **Remote access > SSH** | Ubah user SSH, nyalakan **login dengan password**. |
-| **Databases > MySQL** | Tambah database bernama `sobat` (nama lengkapnya jadi `NAMAAKUN_sobat`). Beri hak akses ke user `NAMAAKUN` dan **catat password user MySQL**-nya. |
+| **Environment > PHP** | Pilih versi **8.3**: paling dekat dengan PHP 8.2 di laptop, dan masih mendapat pembaruan keamanan. |
+| **Remote access > SSH/SFTP** | Edit user `NAMAAKUN`: isi **password SSH baru** (klik SHOW untuk mengecek), centang **Enable password login**, Submit. |
+| **Databases > MySQL > USERS** | Edit user `NAMAAKUN`: isi **password database baru** (klik SHOW), Submit. |
+| **Databases > MySQL > DATABASES** | **Add a database** bernama `NAMAAKUN_sobat`, beri user `NAMAAKUN` **full access**. |
+
+> **Tiga password berbeda.** Login panel alwaysdata, password SSH, dan password database
+> adalah tiga hal terpisah. Atur ulang password SSH dan database seperti di atas supaya pasti
+> tahu isinya. Hati-hati: Chrome suka mengisi kotak password otomatis. Hapus dulu isinya
+> sebelum mengetik.
 
 ---
 
 ## 3. Lewat SSH: pasang aplikasi
 
-Buka **Command Prompt** di laptop:
+Buka **Command Prompt** di laptop (folder mana saja):
 
 ```
-ssh NAMAAKUN@ssh-NAMAAKUN.alwaysdata.net
+ssh -o ServerAliveInterval=30 NAMAAKUN@ssh-NAMAAKUN.alwaysdata.net
 ```
 
-Masukkan password akun alwaysdata. Lalu jalankan satu per satu:
+- Pertama kali ditanya `continue connecting (yes/no)?`, ketik `yes`.
+- Masukkan **password SSH**. Saat diketik **tidak terlihat sama sekali**: itu normal.
+- `ServerAliveInterval=30` mencegah sambungan putus kalau cmd didiamkan.
+- Berhasil masuk jika tulisan di depan kursor menjadi `NAMAAKUN@ssh...:~$`.
+  Semua perintah di bawah dijalankan **di sini**, bukan di `C:\...>` (laptop).
+
+### 3a. Ambil kode & pasang library
 
 ```bash
 cd ~
 git clone https://github.com/USERNAME/sobat-topup.git
 cd sobat-topup
-
+php -v                     # harus PHP 8.3.x
 composer install --no-dev --optimize-autoloader
-
-cp env.produksi.example .env
-nano .env
 ```
 
-Di `nano`, ganti semua `NAMAAKUN`, isi `DB_PASSWORD`, dan isi `PAYMENT_WEBHOOK_SECRET`
-(buat dengan `php -r "echo bin2hex(random_bytes(32));"`). Kunci Midtrans diisi di langkah 6.
-Simpan dengan **Ctrl+O, Enter**, keluar dengan **Ctrl+X**.
+### 3b. Buat `.env` server (tanpa nano)
+
+```bash
+cp env.produksi.example .env
+sed -i 's/NAMAAKUN/namaakunmu/g' .env
+sed -i 's/^CS_WHATSAPP=$/CS_WHATSAPP=628xxxxxxxxxx/' .env
+```
+
+Isi **password database** (diketik tidak terlihat, aman untuk simbol apa pun):
+
+```bash
+read -rsp "Ketik password database lalu Enter: " P; echo; P="$P" php -r '$v=getenv("P"); $s=file_get_contents(".env"); $s=preg_replace_callback("/^DB_PASSWORD=.*$/m", fn() => "DB_PASSWORD=".json_encode($v, JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE), $s); file_put_contents(".env",$s); echo "tersimpan\n";'; unset P
+```
+
+Isi **Server Key Midtrans** (tempel dengan klik kanan, tidak terlihat):
+
+```bash
+read -rsp "Tempel Server Key lalu Enter: " K; echo; sed -i "s|^MIDTRANS_SERVER_KEY=.*|MIDTRANS_SERVER_KEY=$K|" .env; unset K
+```
+
+Cek tanpa menampilkan rahasianya:
+
+```bash
+for k in DB_PASSWORD MIDTRANS_SERVER_KEY; do grep -q "^$k=." .env && echo "$k terisi" || echo "$k KOSONG"; done
+```
+
+> `PAYMENT_WEBHOOK_SECRET` **sengaja dikosongkan** di server. Jalur `webhook:simulasi`
+> lalu menolak semua permintaan, jadi tidak ada yang bisa memalsukan pembayaran lewat situ.
+> Pembayaran di server memakai Midtrans.
+
+### 3c. Siapkan aplikasi
 
 ```bash
 php artisan key:generate
@@ -96,7 +136,11 @@ php artisan config:cache && php artisan route:cache && php artisan view:cache
 ```
 
 Catatan:
+- `migrate` sekaligus mengetes database. `Access denied for user` = `DB_PASSWORD` salah:
+  atur ulang di **Databases > MySQL > USERS**, isi ulang dengan perintah 3b, lalu ulangi `migrate`.
 - `GameSeeder` hanya mengisi katalog game & voucher. Akun dan transaksi demo **tidak** dibuat di server.
+- Kalau sambungan SSH putus di tengah `admin:buat`, masuk lagi dan jalankan ulang. Jika akunnya
+  ternyata sudah ada, jawab `yes` untuk menjadikannya admin.
 - `admin:buat` menanyakan nama, email, dan password admin. Password tidak tampil saat diketik, itu normal.
 - Kalau muncul `composer: command not found`, pasang dulu:
   `php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" && php composer-setup.php && rm composer-setup.php`,
@@ -112,7 +156,9 @@ Panel alwaysdata > **Web > Sites** > ubah situs `NAMAAKUN.alwaysdata.net`:
 - **PHP version**: 8.3
 - **Root directory**: `/sobat-topup/public`
 
-Simpan, lalu buka **https://NAMAAKUN.alwaysdata.net**. Beranda dengan pita kuning "Mode uji coba" harus muncul.
+Simpan, **tunggu sekitar 1 menit**, lalu buka **https://NAMAAKUN.alwaysdata.net** (tekan Ctrl+Shift+R).
+Beranda dengan pita kuning "Mode uji coba" harus muncul. Kalau masih halaman bawaan alwaysdata,
+perubahannya belum aktif: tunggu sebentar lagi.
 
 > Root directory **harus** ke folder `public`. Kalau diarahkan ke folder proyek,
 > file rahasia seperti `.env` bisa ikut terbuka ke internet.
@@ -131,7 +177,7 @@ Panel > **Advanced > Scheduled tasks** > tambah tugas:
   ```
   php /home/NAMAAKUN/sobat-topup/artisan queue:work --stop-when-empty --max-time=50
   ```
-- **Frequency**: setiap menit (crontab `* * * * *`)
+- **Frequency**: pilih **Every** `1` **minutes**
 
 Artinya: tiap menit worker menyala, memproses semua pesanan yang menunggu, lalu berhenti.
 Pesanan paling lama menunggu sekitar 1 menit setelah dibayar.
@@ -141,19 +187,16 @@ Pesanan paling lama menunggu sekitar 1 menit setelah dibayar.
 ## 6. Sambungkan Midtrans Sandbox
 
 1. Masuk ke dashboard.midtrans.com, pastikan mode **Sandbox** (bukan Production).
-2. **Settings > Access Keys**: salin **Server Key** dan **Client Key**.
-3. Di SSH:
-   ```bash
-   cd ~/sobat-topup
-   nano .env          # isi MIDTRANS_SERVER_KEY dan MIDTRANS_CLIENT_KEY
-   php artisan config:cache
-   ```
-4. Di dashboard Midtrans, isi **Payment Notification URL** (menu Settings > Payment / Configuration):
+2. Buat Server Key: **Settings > Access Keys > General Credentials > Generate server key**,
+   dengan izin **Snap Checkout = Write**, **Core API = Read**, sisanya None. Salin kuncinya
+   saat itu juga. Client Key tidak diperlukan.
+3. Tempel kunci ke `.env` server dengan perintah di langkah 3b. Kalau `config:cache` sudah
+   pernah dijalankan, jalankan lagi `php artisan config:cache` setelah mengubah `.env`.
+4. Di dashboard Midtrans, **Settings > Payment**, isi **Payment notification URL**:
    ```
    https://NAMAAKUN.alwaysdata.net/api/webhook/midtrans
    ```
-5. Di tempat yang sama (atau Settings > Snap Checkout), isi **Finish**, **Unfinish**, dan **Error Redirect URL**
-   dengan alamat yang sama:
+5. Di halaman yang sama, isi **Finish Redirect URL** (dan Unfinish / Error jika ada):
    ```
    https://NAMAAKUN.alwaysdata.net/pembayaran/kembali
    ```
@@ -210,7 +253,9 @@ cache, dan me-restart worker. Selama proses, pengunjung melihat halaman "sedang 
 | Sudah ubah `.env` tapi tidak berpengaruh | `php artisan config:cache` |
 | Tampilan berantakan (tanpa CSS) | Pastikan sudah `npm run build` di laptop dan folder `public/build` ikut ter-push. |
 | Status macet di "Sedang dikirim" | Cek tugas terjadwal di langkah 5. Log-nya ada di panel (ikon log di samping tugas). |
-| Tombol "Bayar sekarang" error | Cek `MIDTRANS_SERVER_KEY` (harus kunci **Sandbox**, diawali `SB-Mid-server-`), lalu `php artisan config:cache`. |
+| Tombol "Bayar sekarang" error | Cek `MIDTRANS_SERVER_KEY` (kunci **Sandbox**), lalu `php artisan config:cache`. |
+| Status tetap "Menunggu pembayaran" padahal sudah bayar | Cek **View notification history** di dashboard Midtrans dan log server. `Cek status Midtrans gagal ... 403` = izin kunci kurang (Core API harus Read). |
+| SSH: `Connection closed` setelah mengetik password | Password SSH salah. Atur ulang di **Remote access > SSH/SFTP**. |
 | Gambar sampul tidak muncul | `php artisan storage:link`. Gambar dari laptop tidak ikut Git: unggah ulang lewat panel admin. |
 
 ---
