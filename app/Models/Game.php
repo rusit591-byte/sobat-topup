@@ -8,11 +8,20 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Facades\Storage;
 
 class Game extends Model
 {
     use HasFactory;
+
+    /**
+     * Folder foto game bawaan (ikut tersimpan di Git, jadi otomatis ada di laptop dan server).
+     * Nama file = slug game, misalnya public/img/game/mobile-legends.webp.
+     */
+    public const FOLDER_FOTO = 'img/game';
+
+    private const EKSTENSI_FOTO = ['webp', 'jpg', 'jpeg', 'png'];
 
     protected $fillable = [
         'nama_game',
@@ -52,6 +61,12 @@ class Game extends Model
         return $this->hasMany(Produk::class);
     }
 
+    /** Semua transaksi game ini, lewat produk-produknya. */
+    public function transaksis(): HasManyThrough
+    {
+        return $this->hasManyThrough(Transaksi::class, Produk::class);
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
@@ -63,10 +78,33 @@ class Game extends Model
         return $query->orderBy('urutan')->orderBy('nama_game');
     }
 
-    /** $game->gambar_url -> URL gambar sampul, atau null jika belum diunggah. */
+    /**
+     * $game->gambar_url -> URL foto game.
+     * Urutan: foto yang diunggah admin, lalu foto bawaan di public/img/game/{slug}.*, lalu null.
+     */
     protected function gambarUrl(): Attribute
     {
-        return Attribute::get(fn () => $this->gambar ? Storage::disk('public')->url($this->gambar) : null);
+        return Attribute::get(fn () => $this->gambar
+            ? Storage::disk('public')->url($this->gambar)
+            : self::fotoBawaan($this->slug));
+    }
+
+    /** URL foto bawaan untuk slug ini, atau null kalau filenya belum ada. */
+    public static function fotoBawaan(?string $slug): ?string
+    {
+        if (blank($slug)) {
+            return null;
+        }
+
+        foreach (self::EKSTENSI_FOTO as $ekstensi) {
+            $path = self::FOLDER_FOTO."/{$slug}.{$ekstensi}";
+
+            if (is_file(public_path($path))) {
+                return asset($path);
+            }
+        }
+
+        return null;
     }
 
     protected function labelAkunTampil(): Attribute

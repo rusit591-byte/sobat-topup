@@ -47,6 +47,9 @@ export default {
             fontFamily: {
                 // Plus Jakarta Sans: huruf karya foundry Indonesia (Tokotype)
                 sans: ['"Plus Jakarta Sans Variable"', ...defaultTheme.fontFamily.sans],
+                // Pixelify Sans: huruf pixel untuk judul, nomor langkah, dan tombol beli.
+                // Teks yang harus dibaca teliti (harga, ID, form) tetap memakai Plus Jakarta Sans.
+                pixel: ['"Pixelify Sans Variable"', ...defaultTheme.fontFamily.sans],
             },
             colors: {
                 ink,
@@ -57,9 +60,9 @@ export default {
                 indigo: ink,
             },
             boxShadow: {
-                // Bayangan tegas ala tombol arcade, ciri khas Sobat Top Up
-                arcade: '4px 4px 0 0 #1B1736',
-                'arcade-sm': '2px 2px 0 0 #1B1736',
+                // Bingkai pixel: garis 2px di empat sisi tanpa sudut, jadi sudutnya "bertakik" seperti di game lama
+                pixel: '0 -2px 0 0 #1B1736, 0 2px 0 0 #1B1736, -2px 0 0 0 #1B1736, 2px 0 0 0 #1B1736',
+                'pixel-pudar': '0 -2px 0 0 #C7C3DA, 0 2px 0 0 #C7C3DA, -2px 0 0 0 #C7C3DA, 2px 0 0 0 #C7C3DA',
             },
         },
     },

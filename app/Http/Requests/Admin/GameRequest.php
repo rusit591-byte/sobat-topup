@@ -92,7 +92,7 @@ class GameRequest extends FormRequest
             'pilihan_server' => 'pilihan server',
             'petunjuk_id' => 'petunjuk ID',
             'cara_pakai' => 'cara pakai',
-            'gambar' => 'gambar sampul',
+            'gambar' => 'foto game',
         ];
     }
 }

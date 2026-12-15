@@ -19,7 +19,7 @@
                 @error('kode')
                     <p class="field-error">{{ $message }}</p>
                 @enderror
-                <button type="submit" class="btn-sobat mt-5 w-full">Cek status</button>
+                <button type="submit" class="btn-sobat btn-sobat-penuh mt-5">Cek status</button>
             </form>
         </div>
 

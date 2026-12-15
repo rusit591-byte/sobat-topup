@@ -28,8 +28,8 @@ enum KategoriGame: string
     public function labelPendek(): string
     {
         return match ($this) {
-            self::Mobile => 'Mobile',
-            self::Pc => 'PC',
+            self::Mobile => 'Game HP',
+            self::Pc => 'Game PC',
             self::Voucher => 'Voucher',
         };
     }

@@ -119,17 +119,22 @@
         </div>
 
         <div class="card p-6">
-            <p class="label">Gambar sampul</p>
+            <p class="label">Foto game</p>
             <x-game-cover :game="$game->exists ? $game : new \App\Models\Game(['nama_game' => 'Nama Game', 'slug' => 'baru'])"
-                          class="mt-2 aspect-[4/3] rounded-xl" />
+                          class="slot mt-2 aspect-square" />
             <input type="file" id="gambar" name="gambar" accept="image/png,image/jpeg,image/webp"
                    class="mt-4 block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-ink-900 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white">
-            <p class="mt-2 text-xs text-ink-500">JPG, PNG, atau WebP, maks. 2 MB. Ukuran ideal 800 x 600 piksel. Pakai gambar resmi yang boleh kamu gunakan.</p>
+            <p class="mt-2 text-xs text-ink-600">JPG, PNG, atau WebP, maks. 2 MB. Bentuk persegi, ideal 512 x 512 piksel. Pakai foto resmi game yang boleh kamu gunakan.</p>
+            @if ($game->exists && ! $game->gambar)
+                <p class="mt-2 text-xs text-ink-600">
+                    Tanpa unggahan, toko memakai file <code class="rounded bg-ink-100 px-1">public/{{ \App\Models\Game::FOLDER_FOTO }}/{{ $game->slug }}.webp</code> (boleh juga .jpg atau .png) kalau ada.
+                </p>
+            @endif
             <x-input-error :messages="$errors->get('gambar')" class="mt-1.5" />
             @if ($game->gambar)
                 <label class="mt-3 flex items-center gap-2 text-sm">
                     <input type="checkbox" name="hapus_gambar" value="1" class="rounded border-ink-300 text-rose-600 focus:ring-rose-600">
-                    Hapus gambar, pakai sampul otomatis
+                    Hapus foto yang diunggah
                 </label>
             @endif
         </div>

@@ -9,7 +9,7 @@
         <div class="min-w-0 space-y-6">
             @if ($transaksi->email_samaran)
                 {{-- Kode pesanan = "kunci" pembeli tamu, jadi selalu ditonjolkan --}}
-                <section class="rounded-2xl border-2 border-ink-900 bg-sobat-100 p-5 shadow-arcade sm:p-6" aria-labelledby="simpan-kode">
+                <section class="rounded-[10px] border-2 border-ink-900 bg-sobat-100 p-5 sm:p-6" aria-labelledby="simpan-kode">
                     <h2 id="simpan-kode" class="font-extrabold">Simpan kode pesananmu</h2>
                     <p class="mt-1 text-sm text-ink-700">Kode ini juga sudah dikirim ke {{ $transaksi->email_samaran }}. Pakai kode ini untuk cek status atau saat menghubungi admin.</p>
                     <div class="mt-4 flex flex-wrap items-center gap-3" x-data="{ tersalin: false }">

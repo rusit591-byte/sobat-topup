@@ -210,8 +210,11 @@ class VoucherTest extends TestCase
             ->assertOk()
             ->assertSee('Steam Wallet (IDR)')
             ->assertSee('Free Fire')
-            ->assertSee('1 game dan 1 voucher')
-            ->assertSeeInOrder(['Semua', 'Mobile', 'Voucher']);
+            ->assertSeeInOrder([
+                'Semua <span class="font-medium opacity-75">2</span>',
+                'Game HP <span class="font-medium opacity-75">1</span>',
+                'Voucher <span class="font-medium opacity-75">1</span>',
+            ], false);
     }
 
     public function test_admin_bisa_menambah_voucher_tanpa_server(): void
