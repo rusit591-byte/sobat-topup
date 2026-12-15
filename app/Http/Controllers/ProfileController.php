@@ -6,6 +6,7 @@ use App\Http\Requests\ProfileUpdateRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 
@@ -50,7 +51,13 @@ class ProfileController extends Controller
 
         Auth::logout();
 
-        $user->delete();
+        // Pesanan tetap disimpan untuk pembukuan (email pembeli sudah tercatat di tiap pesanan),
+        // hanya dilepas dari akun. Tanpa ini, akun yang pernah belanja gagal dihapus.
+        DB::transaction(function () use ($user) {
+            $user->transaksis()->whereNull('email_pembeli')->update(['email_pembeli' => $user->email]);
+            $user->transaksis()->update(['user_id' => null]);
+            $user->delete();
+        });
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

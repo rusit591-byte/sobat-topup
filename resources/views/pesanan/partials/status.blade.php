@@ -25,41 +25,46 @@
 @inject('midtrans', 'App\Services\MidtransService')
 <section class="card p-5 sm:p-6">
     <div class="flex items-start gap-4">
-        <x-game-cover :game="$transaksi->produk->game" kecil class="h-14 w-14 shrink-0 rounded-xl ring-2 ring-ink-900" />
+        <x-game-cover :game="$transaksi->produk->game" kecil class="slot h-14 w-14 shrink-0" style="--takik: 5px" />
         <div class="min-w-0 flex-1">
-            <h1 class="text-xl font-extrabold tracking-[-0.02em]">{{ $transaksi->produk->nama_paket }}</h1>
+            <h1 class="font-pixel text-2xl font-bold leading-tight">{{ $transaksi->produk->nama_paket }}</h1>
             <p class="text-sm text-ink-600">{{ $transaksi->produk->game->nama_game }}</p>
             <p class="mt-1 font-mono text-xs text-ink-500">{{ $transaksi->kode_transaksi }}</p>
         </div>
         <x-status-badge :status="$bayar === \App\Enums\StatusPembayaran::Paid ? $pesanan : $bayar" class="hidden shrink-0 sm:inline-block" />
     </div>
 
-    {{-- Pelacak status --}}
-    <ol class="mt-6 grid grid-cols-4 gap-2" aria-label="Status pesanan">
+    {{-- Pelacak status: bar bergaya loading game (hiasan), keterangannya di daftar di bawahnya --}}
+    <div class="m-0.5 mt-6 grid grid-cols-4 gap-1 bg-white p-1 shadow-pixel" aria-hidden="true">
+        @foreach ($langkah as $i => $nama)
+            <span @class([
+                'h-3',
+                'bg-sobat-500' => $i < $selesai,
+                'bg-rose-500' => $gagal && $i === $selesai,
+                'bg-ink-100' => $i >= $selesai && ! ($gagal && $i === $selesai),
+            ])></span>
+        @endforeach
+    </div>
+    <ol class="mt-2.5 grid grid-cols-4 gap-1 px-1.5" aria-label="Status pesanan">
         @foreach ($langkah as $i => $nama)
             @php
                 $sudah = $i < $selesai;
                 $macet = $gagal && $i === $selesai;
             @endphp
-            <li class="text-center">
-                <span @class([
-                    'block h-1.5 rounded-full',
-                    'bg-ink-900' => $sudah,
-                    'bg-rose-500' => $macet,
-                    'bg-ink-200' => ! $sudah && ! $macet,
-                ])></span>
-                <span @class([
-                    'mt-2 block text-[11px] leading-tight sm:text-xs',
-                    'font-bold text-ink-900' => $sudah,
-                    'font-bold text-rose-700' => $macet,
-                    'text-ink-400' => ! $sudah && ! $macet,
-                ])>{{ $macet ? ($menungguBayar ? $nama : 'Gagal') : $nama }}</span>
+            <li @class([
+                'text-center text-[11px] leading-tight sm:text-xs',
+                'font-bold text-ink-900' => $sudah,
+                'font-bold text-rose-700' => $macet,
+                'text-ink-500' => ! $sudah && ! $macet,
+            ])>
+                {{ $macet ? ($menungguBayar ? $nama : 'Gagal') : $nama }}
+                <span class="sr-only">{{ $sudah ? '(selesai)' : ($macet ? '' : '(belum)') }}</span>
             </li>
         @endforeach
     </ol>
 
     @if ($menungguBayar)
-        <div class="mt-6 rounded-xl bg-sobat-50 p-4 text-sm text-sobat-900 ring-1 ring-inset ring-sobat-300">
+        <div class="mt-6 rounded-lg bg-sobat-50 p-4 text-sm text-sobat-900 ring-1 ring-inset ring-sobat-300">
             <p class="font-bold">Menunggu pembayaran lewat {{ $metode }}.</p>
             @if ($midtrans->aktif())
                 <p class="mt-1">
@@ -82,12 +87,12 @@
             @enderror
         </div>
     @elseif ($sedangDiproses)
-        <div class="mt-6 rounded-xl bg-sky-50 p-4 text-sm text-sky-900 ring-1 ring-inset ring-sky-200">
+        <div class="mt-6 rounded-lg bg-sky-50 p-4 text-sm text-sky-900 ring-1 ring-inset ring-sky-200">
             <p class="font-bold">Pembayaran diterima.</p>
             <p class="mt-1">{{ $voucher ? 'Kode voucher sedang disiapkan otomatis.' : 'Top up sedang diproses otomatis.' }} Biasanya hanya butuh beberapa saat.</p>
         </div>
     @elseif ($berhasil && $voucher)
-        <div class="mt-6 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900 ring-1 ring-inset ring-emerald-200">
+        <div class="mt-6 rounded-lg bg-emerald-50 p-4 text-sm text-emerald-900 ring-1 ring-inset ring-emerald-200">
             <p class="font-bold">Kode voucher siap dipakai.</p>
 
             @if (! $transaksi->kode_voucher)
@@ -119,12 +124,12 @@
             @endif
         </div>
     @elseif ($berhasil)
-        <div class="mt-6 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900 ring-1 ring-inset ring-emerald-200">
+        <div class="mt-6 rounded-lg bg-emerald-50 p-4 text-sm text-emerald-900 ring-1 ring-inset ring-emerald-200">
             <p class="font-bold">Top up berhasil dikirim ke akun tujuan.</p>
             <p class="mt-1">Buka game-mu untuk mengecek. Simpan serial number di bawah sebagai bukti.</p>
         </div>
     @else
-        <div class="mt-6 rounded-xl bg-rose-50 p-4 text-sm text-rose-900 ring-1 ring-inset ring-rose-200">
+        <div class="mt-6 rounded-lg bg-rose-50 p-4 text-sm text-rose-900 ring-1 ring-inset ring-rose-200">
             <p class="font-bold">Transaksi tidak berhasil.</p>
             <p class="mt-1">Jika saldo kamu sudah terpotong, kirim catatan di bawah supaya admin bisa membantu.</p>
         </div>

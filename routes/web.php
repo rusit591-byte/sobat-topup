@@ -16,6 +16,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [CatalogController::class, 'index'])->name('home');
 Route::get('/game/{game}', [CatalogController::class, 'show'])->name('catalog.show');
 
+// Halaman informasi (teks statis)
+Route::view('/bantuan', 'halaman.bantuan')->name('bantuan');
+Route::view('/syarat-ketentuan', 'halaman.syarat')->name('syarat');
+Route::view('/kebijakan-privasi', 'halaman.privasi')->name('privasi');
+
 // Beli tanpa login & cek status pesanan dengan kode.
 // throttle:maks,menit,nama -> batasi jumlah percobaan per menit (anti spam & anti tebak kode).
 // "nama" WAJIB unik: tanpa nama, semua throttle memakai SATU penghitung per IP, jadi

@@ -12,7 +12,7 @@
             <ul class="mt-3 space-y-2 text-sm text-ink-600">
                 <li><a href="{{ route('pesanan.cari') }}" class="hover:text-ink-900">Cek pesanan</a></li>
                 <li><a href="{{ route('riwayat.index') }}" class="hover:text-ink-900">Riwayat pesanan</a></li>
-                <li><a href="{{ route('profile.edit') }}" class="hover:text-ink-900">Akun saya</a></li>
+                <li><a href="{{ route('bantuan') }}" class="hover:text-ink-900">Bantuan &amp; FAQ</a></li>
                 @if (config('services.cs.whatsapp'))
                     <li><a href="https://wa.me/{{ config('services.cs.whatsapp') }}" target="_blank" rel="noopener" class="hover:text-ink-900">Hubungi CS lewat WhatsApp</a></li>
                 @endif
@@ -30,8 +30,12 @@
     </div>
 
     <div class="border-t border-ink-100">
-        <p class="mx-auto max-w-6xl px-4 py-5 text-xs text-ink-600 sm:px-6">
-            &copy; {{ date('Y') }} {{ config('app.name') }}. Nama dan merek game adalah milik pemiliknya masing-masing.
-        </p>
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 text-xs text-ink-600 sm:px-6">
+            <p>&copy; {{ date('Y') }} {{ config('app.name') }}. Nama dan merek game adalah milik pemiliknya masing-masing.</p>
+            <p class="flex gap-4">
+                <a href="{{ route('syarat') }}" class="hover:text-ink-900">Syarat &amp; Ketentuan</a>
+                <a href="{{ route('privasi') }}" class="hover:text-ink-900">Kebijakan Privasi</a>
+            </p>
+        </div>
     </div>
 </footer>

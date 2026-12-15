@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Transaksi;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -77,6 +78,24 @@ class ProfileTest extends TestCase
 
         $this->assertGuest();
         $this->assertNull($user->fresh());
+    }
+
+    public function test_akun_yang_sudah_punya_pesanan_tetap_bisa_dihapus(): void
+    {
+        $user = User::factory()->create();
+        $transaksi = Transaksi::factory()->for($user)->success()->create(['email_pembeli' => null]);
+
+        $this->actingAs($user)
+            ->delete('/profile', ['password' => 'password'])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/');
+
+        $this->assertNull($user->fresh());
+
+        // Catatan pesanan tetap ada untuk pembukuan, tapi tidak lagi terhubung ke akun
+        $transaksi->refresh();
+        $this->assertNull($transaksi->user_id);
+        $this->assertSame($user->email, $transaksi->email_pembeli);
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void
