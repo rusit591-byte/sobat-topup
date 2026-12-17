@@ -166,6 +166,24 @@ class MidtransService
             return null;
         }
 
+        $jawaban = $this->tanyaStatus($transaksi);
+
+        if ($jawaban === null || $jawaban['data'] === null) {
+            return null;
+        }
+
+        return $this->terapkanHasilCek($jawaban['data']);
+    }
+
+    /**
+     * Menanyakan status transaksi langsung ke API Midtrans.
+     *
+     * @return array{kode: string, data: array<string, mixed>|null}|null
+     *         null = tidak bisa terhubung (coba lagi nanti);
+     *         kode "404" = pembeli belum memilih cara bayar, jadi transaksinya belum ada di Midtrans.
+     */
+    public function tanyaStatus(Transaksi $transaksi): ?array
+    {
         try {
             $respon = Http::withBasicAuth((string) config('services.midtrans.server_key'), '')
                 ->acceptJson()
@@ -198,10 +216,15 @@ class MidtransService
                 ]);
             }
 
-            return null;
+            return ['kode' => $kode, 'data' => null];
         }
 
-        // Data ini kita ambil sendiri dari Midtrans lewat HTTPS + Server Key, jadi bisa dipercaya.
+        return ['kode' => (string) ($data['status_code'] ?? '200'), 'data' => $data];
+    }
+
+    /** Menerapkan jawaban tanyaStatus(). Data ini kita ambil sendiri lewat HTTPS + Server Key, jadi bisa dipercaya. */
+    public function terapkanHasilCek(array $data): WebhookResult
+    {
         return $this->terapkan($data, WebhookLog::SOURCE_MIDTRANS_CEK);
     }
 

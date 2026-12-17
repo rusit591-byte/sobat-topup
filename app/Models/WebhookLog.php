@@ -20,6 +20,9 @@ class WebhookLog extends Model
     /** Status yang kita tanyakan sendiri ke API Midtrans (cadangan jika notifikasi tidak sampai) */
     public const SOURCE_MIDTRANS_CEK = 'midtrans_cek_status';
 
+    /** Perubahan yang dibuat sistem sendiri, mis. menutup pesanan yang lewat batas waktu bayar */
+    public const SOURCE_SISTEM = 'sistem';
+
     protected $fillable = [
         'transaksi_id',
         'source',

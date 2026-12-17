@@ -26,7 +26,7 @@
 - Bagian "Paling sering dibeli" yang dihitung otomatis dari pesanan yang berhasil.
 - Beli **tanpa daftar akun**: cukup isi ID game, pilih nominal, pilih pembayaran, dan isi email.
 - Pembayaran lewat **QRIS, e-wallet, virtual account, dan gerai retail** (Midtrans Snap).
-- Status pesanan diperbarui otomatis setelah pembayaran terverifikasi.
+- Status pesanan diperbarui otomatis setelah pembayaran terverifikasi, dan pesanan yang tidak dibayar sampai batas waktu ditutup otomatis.
 - Cek status pesanan kapan saja memakai kode pesanan.
 - Kode voucher disamarkan dan baru terbuka setelah pembeli memasukkan email yang cocok.
 - Akun opsional: riwayat pesanan, catatan ke admin, login dengan Google.
@@ -195,7 +195,7 @@ Untuk benar-benar mengirim email, isi pengaturan SMTP di bagian `MAIL_*`.
 php artisan test
 ```
 
-Ada 160 tes otomatis (Feature dan Unit) untuk pesanan, pembayaran, webhook Midtrans, voucher, hak akses, dan panel admin.
+Ada 174 tes otomatis (Feature dan Unit) untuk pesanan, pembayaran, webhook Midtrans, voucher, hak akses, dan panel admin.
 Tes memakai SQLite di memori, jadi tidak menyentuh database lokal.
 
 ## Deploy

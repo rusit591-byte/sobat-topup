@@ -182,6 +182,19 @@ Panel > **Advanced > Scheduled tasks** > tambah tugas:
 Artinya: tiap menit worker menyala, memproses semua pesanan yang menunggu, lalu berhenti.
 Pesanan paling lama menunggu sekitar 1 menit setelah dibayar.
 
+Tambah **satu tugas lagi** untuk menutup pesanan yang tidak dibayar sampai batas waktu
+(kalau pembeli tidak memilih cara bayar, Midtrans tidak pernah mengirim kabar "kedaluwarsa"):
+
+- **Type**: Command
+- **Command**:
+  ```
+  php /home/NAMAAKUN/sobat-topup/artisan pesanan:tutup-kedaluwarsa
+  ```
+- **Frequency**: **Every** `5` **minutes**
+
+Pesanan ditutup sekitar 70 menit setelah dibuat (batas bayar 60 menit + jeda 10 menit).
+Sebelum menutup, sistem bertanya dulu ke Midtrans, jadi pesanan yang ternyata sudah dibayar tetap diproses.
+
 ---
 
 ## 6. Sambungkan Midtrans Sandbox
@@ -253,6 +266,8 @@ cache, dan me-restart worker. Selama proses, pengunjung melihat halaman "sedang 
 | Sudah ubah `.env` tapi tidak berpengaruh | `php artisan config:cache` |
 | Tampilan berantakan (tanpa CSS) | Pastikan sudah `npm run build` di laptop dan folder `public/build` ikut ter-push. |
 | Status macet di "Sedang dikirim" | Cek tugas terjadwal di langkah 5. Log-nya ada di panel (ikon log di samping tugas). |
+| Pesanan tidak dibayar tetap "Menunggu pembayaran" | Cek tugas `pesanan:tutup-kedaluwarsa` di langkah 5, atau jalankan perintah itu sekali lewat SSH. |
+| Email tidak sampai | Cek folder Spam. Pastikan `MAIL_MAILER=smtp` dan `MAIL_HOST=smtp-NAMAAKUN.alwaysdata.net`, lalu `php artisan config:cache`. |
 | Tombol "Bayar sekarang" error | Cek `MIDTRANS_SERVER_KEY` (kunci **Sandbox**), lalu `php artisan config:cache`. |
 | Status tetap "Menunggu pembayaran" padahal sudah bayar | Cek **View notification history** di dashboard Midtrans dan log server. `Cek status Midtrans gagal ... 403` = izin kunci kurang (Core API harus Read). |
 | SSH: `Connection closed` setelah mengetik password | Password SSH salah. Atur ulang di **Remote access > SSH/SFTP**. |
@@ -260,22 +275,22 @@ cache, dan me-restart worker. Selama proses, pengunjung melihat halaman "sedang 
 
 ---
 
-## 10. Opsional: kirim email sungguhan lewat Gmail
+## 10. Email dan WhatsApp CS
 
-Secara bawaan email hanya ditulis ke log (`MAIL_MAILER=log`). Kode voucher tetap bisa
-dibuka pembeli di halaman pesanan. Untuk mengirim email sungguhan:
+**Email** dikirim lewat server email alwaysdata, tanpa password. Di `.env` server:
+```
+MAIL_MAILER=smtp
+MAIL_HOST=smtp-NAMAAKUN.alwaysdata.net
+MAIL_PORT=587
+MAIL_FROM_ADDRESS="noreply@NAMAAKUN.alwaysdata.net"
+```
+Lalu `php artisan config:cache`. Untuk mengetes (ganti alamat tujuannya):
+```
+php artisan tinker --execute="Mail::raw('Tes email', fn (\$m) => \$m->to('emailmu@gmail.com')->subject('Tes'));"
+```
 
-1. Akun Google > Keamanan: nyalakan **Verifikasi 2 Langkah**, lalu buat **Sandi Aplikasi**.
-2. Di `.env` server:
-   ```
-   MAIL_MAILER=smtp
-   MAIL_HOST=smtp.gmail.com
-   MAIL_PORT=587
-   MAIL_USERNAME=emailmu@gmail.com
-   MAIL_PASSWORD=sandi-aplikasi-16-huruf
-   MAIL_FROM_ADDRESS=emailmu@gmail.com
-   ```
-3. `php artisan config:cache`
+**WhatsApp CS**: isi `CS_WHATSAPP=6281234567890` (62 tanpa 0 di depan), lalu `php artisan config:cache`.
+Tombol "Chat CS di WhatsApp" muncul di halaman Bantuan dan footer.
 
 ---
 
