@@ -39,9 +39,11 @@
 - Ubah status manual (wajib mengisi alasan, tercatat) dan proses ulang pesanan yang gagal.
 - Log webhook untuk menelusuri notifikasi pembayaran.
 
-**API untuk aplikasi mobile**
+**API dan aplikasi Android**
 
 - REST API berformat JSON di `/api/v1` dengan login token (Laravel Sanctum). Panduan lengkapnya ada di [API.md](API.md).
+- Aplikasi Android (Flutter) yang memakai API ini ada di repo [sobat-topup-app](https://github.com/rusit591-byte/sobat-topup-app).
+  File APK-nya bisa diunduh dari halaman `/aplikasi` di website.
 
 **Keamanan**
 
@@ -199,7 +201,7 @@ Untuk benar-benar mengirim email, isi pengaturan SMTP di bagian `MAIL_*`.
 php artisan test
 ```
 
-Ada 195 tes otomatis (Feature dan Unit) untuk pesanan, pembayaran, webhook Midtrans, voucher, hak akses, panel admin, dan API.
+Ada 196 tes otomatis (Feature dan Unit) untuk pesanan, pembayaran, webhook Midtrans, voucher, hak akses, panel admin, dan API.
 Tes memakai SQLite di memori, jadi tidak menyentuh database lokal.
 
 ## Deploy

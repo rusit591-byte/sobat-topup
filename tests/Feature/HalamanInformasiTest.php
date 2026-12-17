@@ -40,6 +40,24 @@ class HalamanInformasiTest extends TestCase
         $this->get(route('privasi'))->assertOk()->assertSee('Kebijakan Privasi')->assertSee('Data yang kami simpan');
     }
 
+    public function test_halaman_aplikasi_berisi_tautan_unduh_dan_cara_memasang(): void
+    {
+        config([
+            'services.aplikasi_android.url' => 'https://contoh.test/unduh/sobat-topup.apk',
+            'services.aplikasi_android.versi' => '1.2.3',
+        ]);
+
+        $this->get(route('aplikasi'))
+            ->assertOk()
+            ->assertSee('href="https://contoh.test/unduh/sobat-topup.apk"', false)
+            ->assertSee('Versi 1.2.3')
+            ->assertSee('Langkah memasang')
+            ->assertSee(asset('img/aplikasi/qr.svg'), false);
+
+        // Bisa ditemukan dari footer semua halaman
+        $this->get('/')->assertSee(route('aplikasi'), false);
+    }
+
     public function test_keterangan_mode_uji_coba_hanya_saat_dinyalakan(): void
     {
         config(['app.mode_uji_coba' => true]);

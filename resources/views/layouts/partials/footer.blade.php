@@ -13,6 +13,7 @@
                 <li><a href="{{ route('pesanan.cari') }}" class="hover:text-ink-900">Cek pesanan</a></li>
                 <li><a href="{{ route('riwayat.index') }}" class="hover:text-ink-900">Riwayat pesanan</a></li>
                 <li><a href="{{ route('bantuan') }}" class="hover:text-ink-900">Bantuan &amp; FAQ</a></li>
+                <li><a href="{{ route('aplikasi') }}" class="hover:text-ink-900">Aplikasi Android</a></li>
                 @if (config('services.cs.whatsapp'))
                     <li><a href="https://wa.me/{{ config('services.cs.whatsapp') }}" target="_blank" rel="noopener" class="hover:text-ink-900">Hubungi CS lewat WhatsApp</a></li>
                 @endif

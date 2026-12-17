@@ -72,4 +72,14 @@ return [
         'whatsapp' => env('CS_WHATSAPP'),
     ],
 
+    // Aplikasi Android (halaman /aplikasi). File APK disimpan di GitHub Releases repo aplikasi.
+    // Alamat ".../releases/latest/download/..." selalu menunjuk ke rilis terbaru, jadi tidak perlu
+    // diubah setiap ada versi baru. Cukup perbarui versi & ukuran di bawah.
+    'aplikasi_android' => [
+        'url' => env('APLIKASI_ANDROID_URL', 'https://github.com/rusit591-byte/sobat-topup-app/releases/latest/download/sobat-topup.apk'),
+        'versi' => '1.0.0',
+        'ukuran' => '51 MB',
+        'android_minimal' => '7.0',
+    ],
+
 ];

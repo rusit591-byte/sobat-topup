@@ -20,6 +20,7 @@ Route::get('/game/{game}', [CatalogController::class, 'show'])->name('catalog.sh
 Route::view('/bantuan', 'halaman.bantuan')->name('bantuan');
 Route::view('/syarat-ketentuan', 'halaman.syarat')->name('syarat');
 Route::view('/kebijakan-privasi', 'halaman.privasi')->name('privasi');
+Route::view('/aplikasi', 'halaman.aplikasi')->name('aplikasi');
 
 // Beli tanpa login & cek status pesanan dengan kode.
 // throttle:maks,menit,nama -> batasi jumlah percobaan per menit (anti spam & anti tebak kode).
