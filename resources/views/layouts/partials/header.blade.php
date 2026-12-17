@@ -5,6 +5,8 @@
         </a>
 
         <nav class="flex items-center gap-0.5 whitespace-nowrap text-sm sm:gap-1" aria-label="Navigasi utama">
+            {{-- Di HP tautan ini ada di beranda (di bawah kolom cari), supaya header tidak penuh --}}
+            <a href="{{ route('aplikasi') }}" @class(['btn-ghost btn-sm hidden md:inline-flex', 'bg-ink-100 text-ink-900' => request()->routeIs('aplikasi')])>Aplikasi</a>
             <a href="{{ route('pesanan.cari') }}" @class(['btn-ghost btn-sm px-2.5 sm:px-3.5', 'bg-ink-100 text-ink-900' => request()->routeIs('pesanan.*')])>Cek pesanan</a>
             @auth
                 @if (auth()->user()->isAdmin())

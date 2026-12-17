@@ -21,6 +21,10 @@
                            @input="$dispatch('cari-game', $event.target.value)"
                            class="block h-12 w-full rounded-lg border-0 bg-white pl-11 pr-4 text-[15px] text-ink-900 placeholder:text-ink-500 focus:ring-0 sm:h-[52px]">
                 </label>
+                <p class="mt-4 text-sm text-ink-200">
+                    Lebih praktis dari HP?
+                    <a href="{{ route('aplikasi') }}" class="font-semibold text-white underline decoration-sobat-500 decoration-2 underline-offset-[3px] hover:decoration-white">Unduh aplikasi Android</a>
+                </p>
             </div>
 
             <div class="hidden shrink-0 flex-col items-center gap-2.5 md:flex" aria-hidden="true">

@@ -54,8 +54,11 @@ class HalamanInformasiTest extends TestCase
             ->assertSee('Langkah memasang')
             ->assertSee(asset('img/aplikasi/qr.svg'), false);
 
-        // Bisa ditemukan dari footer semua halaman
-        $this->get('/')->assertSee(route('aplikasi'), false);
+        // Bisa ditemukan dari beranda (di bawah kolom cari), header, dan footer
+        $this->get('/')
+            ->assertSee('Unduh aplikasi Android')
+            ->assertSee('href="'.route('aplikasi').'"', false);
+        $this->get(route('bantuan'))->assertSee('>Aplikasi</a>', false);
     }
 
     public function test_keterangan_mode_uji_coba_hanya_saat_dinyalakan(): void
