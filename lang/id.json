@@ -34,5 +34,7 @@
     "Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn't receive the email, we will gladly send you another.": "Terima kasih sudah mendaftar! Sebelum mulai, verifikasi email kamu lewat tautan yang baru saja kami kirim. Belum menerima email? Kami bisa mengirim ulang.",
     "of": "dari",
     "results": "hasil",
-    "to": "sampai"
+    "to": "sampai",
+    "(and :count more error)": "(dan :count kesalahan lainnya)",
+    "(and :count more errors)": "(dan :count kesalahan lainnya)"
 }
